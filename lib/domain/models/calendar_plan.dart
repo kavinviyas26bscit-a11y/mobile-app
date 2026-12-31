@@ -20,22 +20,22 @@ class CalendarPlan {
   final DateTime? updatedAt;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt?.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
 
   factory CalendarPlan.fromJson(Map<String, Object?> json) => CalendarPlan(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        startDate: DateTime.parse(json['startDate'] as String),
-        endDate: parseOptionalModelDate(json['endDate']),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: parseOptionalModelDate(json['updatedAt']),
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    startDate: DateTime.parse(json['startDate'] as String),
+    endDate: parseOptionalModelDate(json['endDate']),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: parseOptionalModelDate(json['updatedAt']),
+  );
 }

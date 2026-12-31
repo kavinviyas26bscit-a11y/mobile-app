@@ -9,7 +9,7 @@ import '../../domain/models/milestone.dart';
 import 'dativa_repository.dart';
 
 class DativaStore extends ChangeNotifier {
-  DativaStore({DativaRepository repository = const DativaRepository()}) : _repository = repository;
+  DativaStore({this._repository = const DativaRepository()});
 
   final DativaRepository _repository;
   final Random _random = Random();
@@ -25,10 +25,10 @@ class DativaStore extends ChangeNotifier {
   String? get loadError => _loadError;
 
   List<CommunityActivity> get activities => [
-        ..._datedActivities.map(CommunityActivity.fromDatedActivity),
-        ..._milestones.map(CommunityActivity.fromMilestone),
-        ..._sampleActivities,
-      ]..sort((first, second) => first.date.compareTo(second.date));
+    ..._datedActivities.map(CommunityActivity.fromDatedActivity),
+    ..._milestones.map(CommunityActivity.fromMilestone),
+    ..._sampleActivities,
+  ]..sort((first, second) => first.date.compareTo(second.date));
 
   bool get hasSampleActivities => _sampleActivities.isNotEmpty;
 
@@ -104,31 +104,35 @@ class DativaStore extends ChangeNotifier {
     final nextPlans = _plans.where((plan) => plan.id != id).toList();
     if (nextPlans.length == _plans.length) return;
     final nextActivities = _datedActivities
-        .map((activity) => activity.planId == id
-            ? DatedActivity(
-                id: activity.id,
-                title: activity.title,
-                description: activity.description,
-                date: activity.date,
-                type: activity.type,
-                isCompleted: activity.isCompleted,
-                createdAt: activity.createdAt,
-                updatedAt: DateTime.now(),
-              )
-            : activity)
+        .map(
+          (activity) => activity.planId == id
+              ? DatedActivity(
+                  id: activity.id,
+                  title: activity.title,
+                  description: activity.description,
+                  date: activity.date,
+                  type: activity.type,
+                  isCompleted: activity.isCompleted,
+                  createdAt: activity.createdAt,
+                  updatedAt: DateTime.now(),
+                )
+              : activity,
+        )
         .toList();
     final nextMilestones = _milestones
-        .map((milestone) => milestone.planId == id
-            ? Milestone(
-                id: milestone.id,
-                title: milestone.title,
-                description: milestone.description,
-                date: milestone.date,
-                isCompleted: milestone.isCompleted,
-                createdAt: milestone.createdAt,
-                updatedAt: DateTime.now(),
-              )
-            : milestone)
+        .map(
+          (milestone) => milestone.planId == id
+              ? Milestone(
+                  id: milestone.id,
+                  title: milestone.title,
+                  description: milestone.description,
+                  date: milestone.date,
+                  isCompleted: milestone.isCompleted,
+                  createdAt: milestone.createdAt,
+                  updatedAt: DateTime.now(),
+                )
+              : milestone,
+        )
         .toList();
     await _repository.saveActivities(nextActivities);
     await _repository.saveMilestones(nextMilestones);
@@ -244,7 +248,9 @@ class DativaStore extends ChangeNotifier {
       await _repository.saveMilestones(next);
       _milestones = next;
     } else {
-      final next = _datedActivities.where((item) => item.id != activity.id).toList();
+      final next = _datedActivities
+          .where((item) => item.id != activity.id)
+          .toList();
       if (next.length == _datedActivities.length) return;
       await _repository.saveActivities(next);
       _datedActivities = next;
@@ -281,7 +287,9 @@ class DativaStore extends ChangeNotifier {
         rethrow;
       }
     } else {
-      final index = _datedActivities.indexWhere((item) => item.id == activity.id);
+      final index = _datedActivities.indexWhere(
+        (item) => item.id == activity.id,
+      );
       if (index == -1) return;
       final previous = _datedActivities;
       final item = previous[index];
@@ -318,12 +326,14 @@ class DativaStore extends ChangeNotifier {
   static List<CommunityActivity> _makeSampleActivities() {
     if (!kDebugMode) return [];
     final today = DateTime.now();
-    DateTime day(int offset) => DateTime(today.year, today.month, today.day + offset);
+    DateTime day(int offset) =>
+        DateTime(today.year, today.month, today.day + offset);
     return [
       CommunityActivity(
         id: 'sample-task-neighborhood-cleanup',
         title: 'Gather cleanup supplies',
-        description: 'Meet at the community garden and prepare gloves and bags.',
+        description:
+            'Meet at the community garden and prepare gloves and bags.',
         date: day(1),
         type: ActivityType.task,
         isSample: true,

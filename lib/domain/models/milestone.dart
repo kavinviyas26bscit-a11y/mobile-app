@@ -22,24 +22,24 @@ class Milestone {
   final DateTime? updatedAt;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'planId': planId,
-        'title': title,
-        'description': description,
-        'date': date.toIso8601String(),
-        'isCompleted': isCompleted,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt?.toIso8601String(),
-      };
+    'id': id,
+    'planId': planId,
+    'title': title,
+    'description': description,
+    'date': date.toIso8601String(),
+    'isCompleted': isCompleted,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
 
   factory Milestone.fromJson(Map<String, Object?> json) => Milestone(
-        id: json['id'] as String,
-        planId: json['planId'] as String?,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        date: DateTime.parse(json['date'] as String),
-        isCompleted: json['isCompleted'] as bool? ?? false,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: parseOptionalModelDate(json['updatedAt']),
-      );
+    id: json['id'] as String,
+    planId: json['planId'] as String?,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    date: DateTime.parse(json['date'] as String),
+    isCompleted: json['isCompleted'] as bool? ?? false,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: parseOptionalModelDate(json['updatedAt']),
+  );
 }

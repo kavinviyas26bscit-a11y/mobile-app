@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../domain/models/community_activity.dart';
@@ -64,7 +64,10 @@ class CommunityActivityCard extends StatelessWidget {
                       PopupMenuButton<_ActivityCardAction>(
                         tooltip: 'Activity actions',
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
                         onSelected: (action) {
                           switch (action) {
                             case _ActivityCardAction.edit:
@@ -91,16 +94,24 @@ class CommunityActivityCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(activity.title, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  activity.title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 if (activity.description.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(activity.description, style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    activity.description,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ],
                 if (showDate) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    MaterialLocalizations.of(context).formatMediumDate(activity.date),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.primary),
+                    MaterialLocalizations.of(context)
+                        .formatMediumDate(activity.date),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: colors.primary),
                   ),
                 ],
                 if (showStatus && activity.type != ActivityType.update) ...[
@@ -109,16 +120,27 @@ class CommunityActivityCard extends StatelessWidget {
                     children: [
                       Text(
                         activity.isCompleted ? 'Completed' : 'Incomplete',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: activity.isCompleted ? colors.primary : colors.onSurfaceVariant,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: activity.isCompleted
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
                             ),
                       ),
                       const Spacer(),
                       if (onToggleCompletion != null)
                         IconButton(
-                          tooltip: activity.isCompleted ? 'Mark as incomplete' : 'Mark as complete',
-                          onPressed: onToggleCompletion == null ? null : () => _toggleCompletion(context),
-                          icon: Icon(activity.isCompleted ? Icons.undo_outlined : Icons.check),
+                          tooltip: activity.isCompleted
+                              ? 'Mark as incomplete'
+                              : 'Mark as complete',
+                          onPressed: onToggleCompletion == null
+                              ? null
+                              : () => _toggleCompletion(context),
+                          icon: Icon(
+                            activity.isCompleted
+                                ? Icons.undo_outlined
+                                : Icons.check,
+                          ),
                         ),
                     ],
                   ),
@@ -137,7 +159,9 @@ class CommunityActivityCard extends StatelessWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save this change on the device.')),
+        const SnackBar(
+          content: Text('Could not save this change on the device.'),
+        ),
       );
     }
   }

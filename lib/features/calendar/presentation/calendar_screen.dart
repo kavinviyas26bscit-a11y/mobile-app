@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
@@ -39,93 +39,103 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final selectedActivities = widget.activities
-        .where((activity) {
-          final isDatedItem = activity.type == ActivityType.task || activity.type == ActivityType.milestone;
-          return isDatedItem && DateUtils.isSameDay(activity.date, _selectedDate);
-        })
-        .toList()
-      ..sort((first, second) => first.date.compareTo(second.date));
-    final selectedDateLabel = MaterialLocalizations.of(context).formatMediumDate(_selectedDate);
+    final selectedActivities = widget.activities.where((activity) {
+      final isDatedItem =
+          activity.type == ActivityType.task ||
+          activity.type == ActivityType.milestone;
+      return isDatedItem && DateUtils.isSameDay(activity.date, _selectedDate);
+    }).toList()..sort((first, second) => first.date.compareTo(second.date));
+    final selectedDateLabel = MaterialLocalizations.of(context)
+        .formatMediumDate(_selectedDate);
 
     return SafeArea(
       child: AppResponsiveContent(
         maxWidth: 760,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppPageHeader(
-            title: 'Community calendar',
-            subtitle: 'Choose a date to see its tasks and milestones.',
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
-              children: [
-                AppResponsiveContent(
-                  maxWidth: 560,
-                  child: AppSurfaceCard(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                    child: MonthCalendarView(
-                      month: _visibleMonth,
-                      selectedDate: _selectedDate,
-                      activities: widget.activities,
-                      minMonth: DateTime(today.year - 5, today.month),
-                      maxMonth: DateTime(today.year + 5, today.month),
-                      onMonthChanged: _changeMonth,
-                      onDateSelected: _selectDate,
-                      onGoToToday: _goToToday,
-                    ),
-                  ),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppPageHeader(
+              title: 'Community calendar',
+              subtitle: 'Choose a date to see its tasks and milestones.',
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  0,
+                  AppSpacing.sm,
+                  0,
+                  AppSpacing.lg,
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        selectedDateLabel,
-                        style: Theme.of(context).textTheme.titleLarge,
+                children: [
+                  AppResponsiveContent(
+                    maxWidth: 560,
+                    child: AppSurfaceCard(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: MonthCalendarView(
+                        month: _visibleMonth,
+                        selectedDate: _selectedDate,
+                        activities: widget.activities,
+                        minMonth: DateTime(today.year - 5, today.month),
+                        maxMonth: DateTime(today.year + 5, today.month),
+                        onMonthChanged: _changeMonth,
+                        onDateSelected: _selectDate,
+                        onGoToToday: _goToToday,
                       ),
                     ),
-                    Text(
-                      '${selectedActivities.length} scheduled',
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (selectedActivities.isEmpty)
-                  AppSurfaceCard(
-                    child: AppEmptyState(
-                      icon: Icons.event_busy_outlined,
-                      title: 'Nothing scheduled',
-                      message: 'No tasks or milestones are scheduled for $selectedDateLabel. Try another date or add an activity.',
-                      action: onOpenActivities == null
-                          ? null
-                          : FilledButton.icon(
-                              onPressed: onOpenActivities,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Add activity'),
-                            ),
-                    ),
-                  )
-                else
-                  for (final activity in selectedActivities) ...[
-                    CommunityActivityCard(
-                      key: ValueKey(activity.id),
-                      activity: activity,
-                      showDate: false,
-                      showStatus: true,
-                      onToggleCompletion: activity.isSample || onToggleCompletion == null
-                          ? null
-                          : () => onToggleCompletion!(activity),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-              ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          selectedDateLabel,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      Text(
+                        '${selectedActivities.length} scheduled',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (selectedActivities.isEmpty)
+                    AppSurfaceCard(
+                      child: AppEmptyState(
+                        icon: Icons.event_busy_outlined,
+                        title: 'Nothing scheduled',
+                        message:
+                            'No tasks or milestones are scheduled for $selectedDateLabel. Try another date or add an activity.',
+                        action: widget.onOpenActivities == null
+                            ? null
+                            : FilledButton.icon(
+                                onPressed: widget.onOpenActivities,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Add activity'),
+                              ),
+                      ),
+                    )
+                  else
+                    for (final activity in selectedActivities) ...[
+                      CommunityActivityCard(
+                        key: ValueKey(activity.id),
+                        activity: activity,
+                        showDate: false,
+                        showStatus: true,
+                        onToggleCompletion:
+                            activity.isSample ||
+                                widget.onToggleCompletion == null
+                            ? null
+                            : () => widget.onToggleCompletion!(activity),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -133,7 +143,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   void _changeMonth(DateTime month) {
     final lastDayOfMonth = DateTime(month.year, month.month + 1, 0).day;
-    final selectedDay = _selectedDate.day > lastDayOfMonth ? lastDayOfMonth : _selectedDate.day;
+    final selectedDay = _selectedDate.day > lastDayOfMonth
+        ? lastDayOfMonth
+        : _selectedDate.day;
     setState(() {
       _visibleMonth = DateTime(month.year, month.month);
       _selectedDate = DateTime(month.year, month.month, selectedDay);

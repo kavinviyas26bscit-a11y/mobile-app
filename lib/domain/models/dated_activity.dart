@@ -15,8 +15,10 @@ class DatedActivity {
     this.isCompleted,
     this.updatedAt,
   }) : assert(
-          type == DatedActivityType.update ? isCompleted == null : isCompleted != null,
-        );
+         type == DatedActivityType.update
+             ? isCompleted == null
+             : isCompleted != null,
+       );
 
   final String id;
   final String? planId;
@@ -29,26 +31,26 @@ class DatedActivity {
   final DateTime? updatedAt;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'planId': planId,
-        'title': title,
-        'description': description,
-        'date': date.toIso8601String(),
-        'type': type.name,
-        'isCompleted': isCompleted,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt?.toIso8601String(),
-      };
+    'id': id,
+    'planId': planId,
+    'title': title,
+    'description': description,
+    'date': date.toIso8601String(),
+    'type': type.name,
+    'isCompleted': isCompleted,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
 
   factory DatedActivity.fromJson(Map<String, Object?> json) => DatedActivity(
-        id: json['id'] as String,
-        planId: json['planId'] as String?,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        date: DateTime.parse(json['date'] as String),
-        type: DatedActivityType.values.byName(json['type'] as String),
-        isCompleted: json['isCompleted'] as bool?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: parseOptionalModelDate(json['updatedAt']),
-      );
+    id: json['id'] as String,
+    planId: json['planId'] as String?,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    date: DateTime.parse(json['date'] as String),
+    type: DatedActivityType.values.byName(json['type'] as String),
+    isCompleted: json['isCompleted'] as bool?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: parseOptionalModelDate(json['updatedAt']),
+  );
 }

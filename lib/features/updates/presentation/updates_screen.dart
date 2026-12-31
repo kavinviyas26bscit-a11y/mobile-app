@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
@@ -20,47 +20,58 @@ class UpdatesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final updates = activities.where((activity) => activity.type == ActivityType.update).toList()
-      ..sort((first, second) => second.date.compareTo(first.date));
+    final updates =
+        activities
+            .where((activity) => activity.type == ActivityType.update)
+            .toList()
+          ..sort((first, second) => second.date.compareTo(first.date));
 
     return SafeArea(
       child: AppResponsiveContent(
         maxWidth: 720,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppPageHeader(
-            title: 'Updates',
-            subtitle: 'News and notes from your community.',
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-              children: [
-                if (updates.isEmpty)
-                  AppSurfaceCard(
-                    child: AppEmptyState(
-                      icon: Icons.dynamic_feed_outlined,
-                      title: 'No updates yet',
-                      message: 'Add a dated update from Activities to share news with your community.',
-                      action: onOpenActivities == null
-                          ? null
-                          : FilledButton.icon(
-                              onPressed: onOpenActivities,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Create an update'),
-                            ),
-                    ),
-                  )
-                else
-                  for (final update in updates) ...[
-                    CommunityActivityCard(key: ValueKey(update.id), activity: update),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-              ],
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppPageHeader(
+              title: 'Updates',
+              subtitle: 'News and notes from your community.',
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                children: [
+                  if (updates.isEmpty)
+                    AppSurfaceCard(
+                      child: AppEmptyState(
+                        icon: Icons.dynamic_feed_outlined,
+                        title: 'No updates yet',
+                        message: 'Add a dated update from Activities to share news with your community.',
+                        action: onOpenActivities == null
+                            ? null
+                            : FilledButton.icon(
+                                onPressed: onOpenActivities,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Create an update'),
+                              ),
+                      ),
+                    )
+                  else
+                    for (final update in updates) ...[
+                      CommunityActivityCard(
+                        key: ValueKey(update.id),
+                        activity: update,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

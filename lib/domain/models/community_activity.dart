@@ -5,10 +5,10 @@ enum ActivityType { task, milestone, update }
 
 extension ActivityTypePresentation on ActivityType {
   String get label => switch (this) {
-        ActivityType.task => 'Task',
-        ActivityType.milestone => 'Milestone',
-        ActivityType.update => 'Update',
-      };
+    ActivityType.task => 'Task',
+    ActivityType.milestone => 'Milestone',
+    ActivityType.update => 'Update',
+  };
 }
 
 /// Compact UI projection used by the dashboard and activity browser.
@@ -33,7 +33,8 @@ class CommunityActivity {
   final String? planId;
   final bool isSample;
 
-  factory CommunityActivity.fromDatedActivity(DatedActivity activity) => CommunityActivity(
+  factory CommunityActivity.fromDatedActivity(DatedActivity activity) =>
+      CommunityActivity(
         id: activity.id,
         title: activity.title,
         description: activity.description,
@@ -46,7 +47,8 @@ class CommunityActivity {
         planId: activity.planId,
       );
 
-  factory CommunityActivity.fromMilestone(Milestone milestone) => CommunityActivity(
+  factory CommunityActivity.fromMilestone(Milestone milestone) =>
+      CommunityActivity(
         id: milestone.id,
         title: milestone.title,
         description: milestone.description,

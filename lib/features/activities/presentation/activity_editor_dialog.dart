@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/calendar_plan.dart';
 import '../../../domain/models/community_activity.dart';
@@ -45,11 +45,15 @@ Future<ActivityDraft?> showActivityEditorDialog(
 }) {
   return showDialog<ActivityDraft?>(
     context: context,
-    builder: (context) => _ActivityEditorDialog(plans: plans, activity: activity),
+    builder: (context) =>
+        _ActivityEditorDialog(plans: plans, activity: activity),
   );
 }
 
-Future<PlanDraft?> showPlanEditorDialog(BuildContext context, {CalendarPlan? plan}) {
+Future<PlanDraft?> showPlanEditorDialog(
+  BuildContext context, {
+  CalendarPlan? plan,
+}) {
   return showDialog<PlanDraft?>(
     context: context,
     builder: (context) => _PlanEditorDialog(plan: plan),
@@ -81,7 +85,9 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
     _type = activity?.type ?? ActivityType.task;
     _date = activity == null ? _date : DateUtils.dateOnly(activity.date);
     final planId = activity?.planId;
-    _planId = planId != null && widget.plans.any((plan) => plan.id == planId) ? planId : '';
+    _planId = planId != null && widget.plans.any((plan) => plan.id == planId)
+        ? planId
+        : '';
     _titleController.text = activity?.title ?? '';
     _descriptionController.text = activity?.description ?? '';
   }
@@ -97,7 +103,9 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     return AlertDialog(
-      title: Text(widget.activity == null ? 'Create dated activity' : 'Edit activity'),
+      title: Text(
+        widget.activity == null ? 'Create dated activity' : 'Edit activity',
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -110,12 +118,16 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
                 decoration: const InputDecoration(labelText: 'Title'),
                 maxLength: 100,
                 textCapitalization: TextCapitalization.sentences,
-                validator: (value) => value == null || value.trim().isEmpty ? 'Enter a title' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a title'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Optional details'),
+                decoration: const InputDecoration(
+                  labelText: 'Optional details',
+                ),
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 500,
@@ -123,14 +135,21 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<ActivityType>(
-                value: _type,
+                initialValue: _type,
                 decoration: const InputDecoration(labelText: 'Activity type'),
                 items: ActivityType.values
-                    .map((type) => DropdownMenuItem(value: type, child: Text(type.label)))
+                    .map(
+                      (type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(type.label),
+                      ),
+                    )
                     .toList(),
-                onChanged: widget.activity == null ? (type) {
-                  if (type != null) setState(() => _type = type);
-                } : null,
+                onChanged: widget.activity == null
+                    ? (type) {
+                        if (type != null) setState(() => _type = type);
+                      }
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               Align(
@@ -144,12 +163,15 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
               if (widget.plans.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
-                  value: _planId,
+                  initialValue: _planId,
                   decoration: const InputDecoration(labelText: 'Plan'),
                   items: [
                     const DropdownMenuItem(value: '', child: Text('No plan')),
                     ...widget.plans.map(
-                      (plan) => DropdownMenuItem(value: plan.id, child: Text(plan.title)),
+                      (plan) => DropdownMenuItem(
+                        value: plan.id,
+                        child: Text(plan.title),
+                      ),
                     ),
                   ],
                   onChanged: (planId) => setState(() => _planId = planId ?? ''),
@@ -160,7 +182,10 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(onPressed: _save, child: const Text('Save')),
       ],
     );
@@ -174,7 +199,9 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
       firstDate: DateTime(today.year - 5, 1),
       lastDate: DateTime(today.year + 5, 12, 31),
     );
-    if (selected != null && mounted) setState(() => _date = DateUtils.dateOnly(selected));
+    if (selected != null && mounted) {
+      setState(() => _date = DateUtils.dateOnly(selected));
+    }
   }
 
   void _save() {
@@ -216,7 +243,9 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
     _titleController.text = plan?.title ?? '';
     _descriptionController.text = plan?.description ?? '';
     _startDate = DateUtils.dateOnly(plan?.startDate ?? DateTime.now());
-    _endDate = plan?.endDate == null ? null : DateUtils.dateOnly(plan!.endDate!);
+    _endDate = plan?.endDate == null
+        ? null
+        : DateUtils.dateOnly(plan!.endDate!);
   }
 
   @override
@@ -242,12 +271,16 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
                 decoration: const InputDecoration(labelText: 'Plan title'),
                 maxLength: 80,
                 textCapitalization: TextCapitalization.sentences,
-                validator: (value) => value == null || value.trim().isEmpty ? 'Enter a plan name' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a plan name'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description (optional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Description (optional)',
+                ),
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 500,
@@ -257,14 +290,19 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Plan dates', style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    'Plan dates',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _chooseStartDate,
                       icon: const Icon(Icons.event_outlined),
-                      label: Text('Starts ${MaterialLocalizations.of(context).formatMediumDate(_startDate)}'),
+                      label: Text(
+                        'Starts ${MaterialLocalizations.of(context).formatMediumDate(_startDate)}',
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -281,7 +319,9 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
                           child: OutlinedButton.icon(
                             onPressed: _chooseEndDate,
                             icon: const Icon(Icons.event_available_outlined),
-                            label: Text('Ends ${MaterialLocalizations.of(context).formatMediumDate(_endDate!)}'),
+                            label: Text(
+                              'Ends ${MaterialLocalizations.of(context).formatMediumDate(_endDate!)}',
+                            ),
                           ),
                         ),
                         IconButton(
@@ -298,8 +338,14 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _save, child: Text(widget.plan == null ? 'Save plan' : 'Save changes')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: Text(widget.plan == null ? 'Save plan' : 'Save changes'),
+        ),
       ],
     );
   }
@@ -327,7 +373,9 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
       firstDate: _startDate,
       lastDate: DateTime(_startDate.year + 5, 12, 31),
     );
-    if (selected != null && mounted) setState(() => _endDate = DateUtils.dateOnly(selected));
+    if (selected != null && mounted) {
+      setState(() => _endDate = DateUtils.dateOnly(selected));
+    }
   }
 
   void _save() {

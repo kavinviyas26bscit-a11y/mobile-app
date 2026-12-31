@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_tokens.dart';
 
@@ -28,7 +28,11 @@ class AppLoadingState extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 Text(title, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
-                Text(message, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+                Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),

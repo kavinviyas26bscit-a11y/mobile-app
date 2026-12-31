@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/widgets/app_loading_state.dart';
 import 'core/widgets/dativa_bottom_navigation.dart';
@@ -93,62 +93,72 @@ class _DativaAppState extends State<DativaApp> {
                     message: 'Getting your saved plans and activities ready.',
                   )
                 : _store.loadError != null
-                    ? _loadErrorView()
-                    : LayoutBuilder(
-                        builder: (context, constraints) {
-                          final useNavigationRail = constraints.maxWidth >= _wideLayoutBreakpoint;
-                          return Row(
-                            children: [
-                              if (useNavigationRail)
-                                SafeArea(
-                                  child: NavigationRail(
-                                    labelType: NavigationRailLabelType.all,
-                                    selectedIndex: _selectedIndex,
-                                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                                    destinations: const [
-                                      NavigationRailDestination(
-                                        icon: Icon(Icons.home_outlined),
-                                        selectedIcon: Icon(Icons.home),
-                                        label: Text('Home'),
-                                      ),
-                                      NavigationRailDestination(
-                                        icon: Icon(Icons.calendar_month_outlined),
-                                        selectedIcon: Icon(Icons.calendar_month),
-                                        label: Text('Calendar'),
-                                      ),
-                                      NavigationRailDestination(
-                                        icon: Icon(Icons.view_list_outlined),
-                                        selectedIcon: Icon(Icons.view_list),
-                                        label: Text('Activities'),
-                                      ),
-                                      NavigationRailDestination(
-                                        icon: Icon(Icons.dynamic_feed_outlined),
-                                        selectedIcon: Icon(Icons.dynamic_feed),
-                                        label: Text('Updates'),
-                                      ),
-                                      NavigationRailDestination(
-                                        icon: Icon(Icons.flag_outlined),
-                                        selectedIcon: Icon(Icons.flag),
-                                        label: Text('Milestones'),
-                                      ),
-                                    ],
+                ? _loadErrorView()
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final useNavigationRail =
+                          constraints.maxWidth >= _wideLayoutBreakpoint;
+                      return Row(
+                        children: [
+                          if (useNavigationRail)
+                            SafeArea(
+                              child: NavigationRail(
+                                labelType: NavigationRailLabelType.all,
+                                selectedIndex: _selectedIndex,
+                                onDestinationSelected: (index) =>
+                                    setState(() => _selectedIndex = index),
+                                destinations: const [
+                                  NavigationRailDestination(
+                                    icon: Icon(Icons.home_outlined),
+                                    selectedIcon: Icon(Icons.home),
+                                    label: Text('Home'),
                                   ),
-                                ),
-                              Expanded(child: IndexedStack(index: _selectedIndex, children: screens)),
-                            ],
-                          );
-                        },
-                      ),
+                                  NavigationRailDestination(
+                                    icon: Icon(Icons.calendar_month_outlined),
+                                    selectedIcon: Icon(Icons.calendar_month),
+                                    label: Text('Calendar'),
+                                  ),
+                                  NavigationRailDestination(
+                                    icon: Icon(Icons.view_list_outlined),
+                                    selectedIcon: Icon(Icons.view_list),
+                                    label: Text('Activities'),
+                                  ),
+                                  NavigationRailDestination(
+                                    icon: Icon(Icons.dynamic_feed_outlined),
+                                    selectedIcon: Icon(Icons.dynamic_feed),
+                                    label: Text('Updates'),
+                                  ),
+                                  NavigationRailDestination(
+                                    icon: Icon(Icons.flag_outlined),
+                                    selectedIcon: Icon(Icons.flag),
+                                    label: Text('Milestones'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          Expanded(
+                            child: IndexedStack(
+                              index: _selectedIndex,
+                              children: screens,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
             bottomNavigationBar: _store.isLoaded && _store.loadError == null
                 ? LayoutBuilder(
                     builder: (context, constraints) {
-                      if (constraints.maxWidth >= _wideLayoutBreakpoint) return const SizedBox.shrink();
+                      if (constraints.maxWidth >= _wideLayoutBreakpoint) {
+                        return const SizedBox.shrink();
+                      }
                       return Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 720),
                           child: DativaBottomNavigation(
                             selectedIndex: _selectedIndex,
-                            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                            onDestinationSelected: (index) =>
+                                setState(() => _selectedIndex = index),
                           ),
                         ),
                       );
@@ -170,7 +180,7 @@ class _DativaAppState extends State<DativaApp> {
           children: [
             const Icon(Icons.storage_outlined, size: 40),
             const SizedBox(height: 16),
-            const Semantics(
+            Semantics(
               liveRegion: true,
               child: Text('We could not load your saved community data.'),
             ),
