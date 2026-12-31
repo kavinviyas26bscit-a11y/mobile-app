@@ -1,3 +1,5 @@
+import 'model_date.dart';
+
 class Milestone {
   const Milestone({
     required this.id,
@@ -38,8 +40,6 @@ class Milestone {
         date: DateTime.parse(json['date'] as String),
         isCompleted: json['isCompleted'] as bool? ?? false,
         createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: _parseOptionalDate(json['updatedAt']),
+        updatedAt: parseOptionalModelDate(json['updatedAt']),
       );
 }
-
-DateTime? _parseOptionalDate(Object? value) => value == null ? null : DateTime.parse(value as String);

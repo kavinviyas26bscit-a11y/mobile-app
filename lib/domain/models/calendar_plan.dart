@@ -1,3 +1,5 @@
+import 'model_date.dart';
+
 class CalendarPlan {
   const CalendarPlan({
     required this.id,
@@ -32,10 +34,8 @@ class CalendarPlan {
         title: json['title'] as String,
         description: json['description'] as String? ?? '',
         startDate: DateTime.parse(json['startDate'] as String),
-        endDate: _parseOptionalDate(json['endDate']),
+        endDate: parseOptionalModelDate(json['endDate']),
         createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: _parseOptionalDate(json['updatedAt']),
+        updatedAt: parseOptionalModelDate(json['updatedAt']),
       );
 }
-
-DateTime? _parseOptionalDate(Object? value) => value == null ? null : DateTime.parse(value as String);

@@ -102,7 +102,6 @@ class _DativaAppState extends State<DativaApp> {
                               if (useNavigationRail)
                                 SafeArea(
                                   child: NavigationRail(
-                                    minWidth: 84,
                                     labelType: NavigationRailLabelType.all,
                                     selectedIndex: _selectedIndex,
                                     onDestinationSelected: (index) => setState(() => _selectedIndex = index),

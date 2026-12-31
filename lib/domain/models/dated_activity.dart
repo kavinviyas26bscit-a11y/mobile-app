@@ -1,3 +1,5 @@
+import 'model_date.dart';
+
 enum DatedActivityType { task, update }
 
 /// A task has `isCompleted` set; an update keeps it null.
@@ -47,8 +49,6 @@ class DatedActivity {
         type: DatedActivityType.values.byName(json['type'] as String),
         isCompleted: json['isCompleted'] as bool?,
         createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: _parseOptionalDate(json['updatedAt']),
+        updatedAt: parseOptionalModelDate(json['updatedAt']),
       );
 }
-
-DateTime? _parseOptionalDate(Object? value) => value == null ? null : DateTime.parse(value as String);

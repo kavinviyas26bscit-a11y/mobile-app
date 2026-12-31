@@ -1,20 +1,13 @@
-# Source-Code/
+# Dativa
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+Dativa is an offline-first community calendar for plans, dated tasks, milestones, and updates.
+
+## Run locally
 
 ```powershell
-cd Source-Code
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter run -d chrome
+flutter run
 ```
 
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
+Plans and activities are saved on the device. Debug builds also include temporary sample activities; clear them from the Activities screen.
