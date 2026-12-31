@@ -6,6 +6,7 @@ import '../../../core/widgets/app_surface_card.dart';
 import '../../../domain/models/community_activity.dart';
 import '../../../theme/app_tokens.dart';
 import 'widgets/community_activity_card.dart';
+import 'widgets/month_calendar_view.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
@@ -24,7 +25,15 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
+  late DateTime _selectedDate;
+  late DateTime _visibleMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = DateUtils.dateOnly(DateTime.now());
+    _visibleMonth = DateTime(_selectedDate.year, _selectedDate.month);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +60,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
               children: [
                 AppSurfaceCard(
-                  child: CalendarDatePicker(
-                    initialDate: _selectedDate,
-                    currentDate: today,
-                    firstDate: DateTime(today.year - 5, 1),
-                    lastDate: DateTime(today.year + 5, 12, 31),
-                    onDateChanged: (date) => setState(() => _selectedDate = DateUtils.dateOnly(date)),
+                  child: MonthCalendarView(
+                    month: _visibleMonth,
+                    selectedDate: _selectedDate,
+                    activities: widget.activities,
+                    minMonth: DateTime(today.year - 5, today.month),
+                    maxMonth: DateTime(today.year + 5, today.month),
+                    onMonthChanged: _changeMonth,
+                    onDateSelected: _selectDate,
+                    onGoToToday: _goToToday,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -109,5 +121,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ],
       ),
     );
+  }
+
+  void _changeMonth(DateTime month) {
+    final lastDayOfMonth = DateTime(month.year, month.month + 1, 0).day;
+    final selectedDay = _selectedDate.day > lastDayOfMonth ? lastDayOfMonth : _selectedDate.day;
+    setState(() {
+      _visibleMonth = DateTime(month.year, month.month);
+      _selectedDate = DateTime(month.year, month.month, selectedDay);
+    });
+  }
+
+  void _selectDate(DateTime date) {
+    setState(() {
+      _selectedDate = DateUtils.dateOnly(date);
+      _visibleMonth = DateTime(date.year, date.month);
+    });
+  }
+
+  void _goToToday() {
+    final today = DateUtils.dateOnly(DateTime.now());
+    setState(() {
+      _selectedDate = today;
+      _visibleMonth = DateTime(today.year, today.month);
+    });
   }
 }
