@@ -16,6 +16,7 @@ class DativaStore extends ChangeNotifier {
   List<CalendarPlan> _plans = [];
   List<DatedActivity> _datedActivities = [];
   List<Milestone> _milestones = [];
+  List<CommunityActivity> _sampleActivities = _makeSampleActivities();
   bool _isLoaded = false;
   String? _loadError;
 
@@ -26,7 +27,16 @@ class DativaStore extends ChangeNotifier {
   List<CommunityActivity> get activities => [
         ..._datedActivities.map(CommunityActivity.fromDatedActivity),
         ..._milestones.map(CommunityActivity.fromMilestone),
+        ..._sampleActivities,
       ]..sort((first, second) => first.date.compareTo(second.date));
+
+  bool get hasSampleActivities => _sampleActivities.isNotEmpty;
+
+  void clearSampleActivities() {
+    if (_sampleActivities.isEmpty) return;
+    _sampleActivities = [];
+    notifyListeners();
+  }
 
   Future<void> load() async {
     _isLoaded = false;
@@ -303,5 +313,37 @@ class DativaStore extends ChangeNotifier {
     final stamp = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     final salt = _random.nextInt(1 << 32).toRadixString(36);
     return '$prefix-$stamp-$salt';
+  }
+
+  static List<CommunityActivity> _makeSampleActivities() {
+    if (!kDebugMode) return [];
+    final today = DateTime.now();
+    DateTime day(int offset) => DateTime(today.year, today.month, today.day + offset);
+    return [
+      CommunityActivity(
+        id: 'sample-task-neighborhood-cleanup',
+        title: 'Gather cleanup supplies',
+        description: 'Meet at the community garden and prepare gloves and bags.',
+        date: day(1),
+        type: ActivityType.task,
+        isSample: true,
+      ),
+      CommunityActivity(
+        id: 'sample-milestone-garden-launch',
+        title: 'Community garden opens',
+        description: 'Celebrate the first planting day with neighbors.',
+        date: day(4),
+        type: ActivityType.milestone,
+        isSample: true,
+      ),
+      CommunityActivity(
+        id: 'sample-update-volunteer-note',
+        title: 'Volunteer update',
+        description: 'Six neighbors have signed up for the weekend activity.',
+        date: day(2),
+        type: ActivityType.update,
+        isSample: true,
+      ),
+    ];
   }
 }

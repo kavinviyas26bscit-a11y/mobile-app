@@ -60,7 +60,7 @@ class MilestonesScreen extends StatelessWidget {
                       key: ValueKey(milestone.id),
                       activity: milestone,
                       showStatus: true,
-                      onToggleCompletion: onToggleCompletion == null
+                      onToggleCompletion: activity.isSample || onToggleCompletion == null
                           ? null
                           : () => onToggleCompletion!(milestone),
                     ),

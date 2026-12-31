@@ -61,6 +61,8 @@ class _DativaAppState extends State<DativaApp> {
           ActivitiesScreen(
             activities: activities,
             plans: _store.plans,
+            hasSampleContent: _store.hasSampleActivities,
+            onClearSampleContent: _store.clearSampleActivities,
             onSaveActivity: _saveActivity,
             onSavePlan: _savePlan,
             onDeleteActivity: _store.deleteActivity,

@@ -116,7 +116,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       activity: activity,
                       showDate: false,
                       showStatus: true,
-                      onToggleCompletion: onToggleCompletion == null
+                      onToggleCompletion: activity.isSample || onToggleCompletion == null
                           ? null
                           : () => onToggleCompletion!(activity),
                     ),

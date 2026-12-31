@@ -21,6 +21,7 @@ class CommunityActivity {
     required this.type,
     this.isCompleted = false,
     this.planId,
+    this.isSample = false,
   });
 
   final String id;
@@ -30,6 +31,7 @@ class CommunityActivity {
   final ActivityType type;
   final bool isCompleted;
   final String? planId;
+  final bool isSample;
 
   factory CommunityActivity.fromDatedActivity(DatedActivity activity) => CommunityActivity(
         id: activity.id,

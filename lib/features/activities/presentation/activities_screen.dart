@@ -18,6 +18,8 @@ class ActivitiesScreen extends StatefulWidget {
   const ActivitiesScreen({
     this.activities = const [],
     this.plans = const [],
+    this.hasSampleContent = false,
+    this.onClearSampleContent,
     required this.onSaveActivity,
     required this.onSavePlan,
     required this.onDeleteActivity,
@@ -28,6 +30,8 @@ class ActivitiesScreen extends StatefulWidget {
 
   final List<CommunityActivity> activities;
   final List<CalendarPlan> plans;
+  final bool hasSampleContent;
+  final VoidCallback? onClearSampleContent;
   final Future<void> Function(ActivityDraft draft) onSaveActivity;
   final Future<void> Function(PlanDraft draft) onSavePlan;
   final Future<void> Function(CommunityActivity activity) onDeleteActivity;
@@ -79,6 +83,37 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
               children: [
+                if (widget.hasSampleContent) ...[
+                  AppSurfaceCard(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.science_outlined, color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Development samples', style: Theme.of(context).textTheme.titleSmall),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                'These examples are temporary and are not saved with your community content.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              OutlinedButton.icon(
+                                onPressed: widget.onClearSampleContent,
+                                icon: const Icon(Icons.delete_outline),
+                                label: const Text('Clear sample content'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -212,11 +247,11 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                       key: ValueKey(activity.id),
                       activity: activity,
                       showStatus: true,
-                      onToggleCompletion: activity.type == ActivityType.update
+                      onToggleCompletion: activity.isSample || activity.type == ActivityType.update
                           ? null
                           : () => _toggleCompletion(activity),
-                      onEdit: () => _editActivity(activity),
-                      onDelete: () => _deleteActivity(activity),
+                      onEdit: activity.isSample ? null : () => _editActivity(activity),
+                      onDelete: activity.isSample ? null : () => _deleteActivity(activity),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

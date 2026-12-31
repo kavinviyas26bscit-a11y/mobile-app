@@ -56,7 +56,10 @@ class ActivityDetailsSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: Text(activity.type.label, style: Theme.of(context).textTheme.labelLarge),
+                  child: Text(
+                    activity.isSample ? 'Sample ${activity.type.label.toLowerCase()}' : activity.type.label,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Close details',

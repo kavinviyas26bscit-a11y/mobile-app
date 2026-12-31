@@ -101,7 +101,9 @@ class DashboardScreen extends StatelessWidget {
                       key: ValueKey(activity.id),
                       activity: activity,
                       showStatus: true,
-                      onToggleCompletion: activity.type == ActivityType.update || onToggleCompletion == null
+                      onToggleCompletion: activity.isSample ||
+                              activity.type == ActivityType.update ||
+                              onToggleCompletion == null
                           ? null
                           : () => onToggleCompletion!(activity),
                     ),

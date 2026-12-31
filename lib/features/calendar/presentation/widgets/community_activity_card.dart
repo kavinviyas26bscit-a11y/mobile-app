@@ -54,7 +54,9 @@ class CommunityActivityCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        activity.type.label.toUpperCase(),
+                        activity.isSample
+                            ? 'SAMPLE · ${activity.type.label.toUpperCase()}'
+                            : activity.type.label.toUpperCase(),
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                     ),
