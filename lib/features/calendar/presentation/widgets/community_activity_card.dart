@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../domain/models/community_activity.dart';
 import '../../../../theme/app_tokens.dart';
+import '../../../activities/presentation/activity_details_sheet.dart';
 
 enum _ActivityCardAction { edit, delete }
 
@@ -34,6 +35,7 @@ class CommunityActivityCard extends StatelessWidget {
     };
 
     return AppSurfaceCard(
+      onTap: () => showActivityDetails(context, activity),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
