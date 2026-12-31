@@ -38,16 +38,31 @@ class ActivitiesScreen extends StatefulWidget {
 }
 
 class _ActivitiesScreenState extends State<ActivitiesScreen> {
+  final TextEditingController _searchController = TextEditingController();
   _ActivityStatusFilter _statusFilter = _ActivityStatusFilter.all;
   _ActivityDateOrder _dateOrder = _ActivityDateOrder.earliestFirst;
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final activities = widget.activities.where(_matchesStatus).toList()
+    final query = _searchController.text.trim().toLowerCase();
+    final activities = widget.activities.where(_matchesStatus).where((activity) => _matchesQuery(
+          activity.title,
+          activity.description,
+          query,
+        )).toList()
       ..sort((first, second) {
         final comparison = first.date.compareTo(second.date);
         return _dateOrder == _ActivityDateOrder.earliestFirst ? comparison : -comparison;
       });
+    final plans = widget.plans
+        .where((plan) => _matchesQuery(plan.title, plan.description, query))
+        .toList(growable: false);
 
     return SafeArea(
       child: Column(
@@ -79,6 +94,26 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Search plans and activities',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
+                  ),
+                  textInputAction: TextInputAction.search,
                 ),
                 if (plans.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -143,16 +178,31 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                 if (activities.isEmpty)
                   AppSurfaceCard(
                     child: AppEmptyState(
-                      icon: Icons.filter_list_off,
-                      title: _statusFilter == _ActivityStatusFilter.all ? 'No activities yet' : 'No matches found',
-                      message: _statusFilter == _ActivityStatusFilter.all
-                          ? 'Create a task, milestone, or update to start your community list.'
-                          : 'Try All to see every activity, or add something new.',
-                      action: FilledButton.icon(
-                        onPressed: _addActivity,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add activity'),
-                      ),
+                      icon: query.isEmpty ? Icons.filter_list_off : Icons.search_off,
+                      title: query.isNotEmpty
+                          ? 'No matching activities'
+                          : _statusFilter == _ActivityStatusFilter.all
+                              ? 'No activities yet'
+                              : 'No matches found',
+                      message: query.isNotEmpty
+                          ? 'Try another title or description, or clear your search.'
+                          : _statusFilter == _ActivityStatusFilter.all
+                              ? 'Create a task, milestone, or update to start your community list.'
+                              : 'Try All to see every activity, or add something new.',
+                      action: query.isNotEmpty
+                          ? OutlinedButton.icon(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                              },
+                              icon: const Icon(Icons.clear),
+                              label: const Text('Clear search'),
+                            )
+                          : FilledButton.icon(
+                              onPressed: _addActivity,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Add activity'),
+                            ),
                     ),
                   )
                 else
@@ -185,6 +235,11 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     };
   }
 
+  bool _matchesQuery(String title, String description, String query) {
+    if (query.isEmpty) return true;
+    return title.toLowerCase().contains(query) || description.toLowerCase().contains(query);
+  }
+
   Widget _statusChip(String label, _ActivityStatusFilter filter) {
     return ChoiceChip(
       label: Text(label),
@@ -194,20 +249,20 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
   }
 
   Future<void> _addActivity() async {
-    final draft = await showActivityEditorDialog(context, plans: plans);
+    final draft = await showActivityEditorDialog(context, plans: widget.plans);
     if (draft == null || !mounted) return;
     try {
-      await onSaveActivity(draft);
+      await widget.onSaveActivity(draft);
     } catch (_) {
       _showSaveError();
     }
   }
 
   Future<void> _editActivity(CommunityActivity activity) async {
-    final draft = await showActivityEditorDialog(context, plans: plans, activity: activity);
+    final draft = await showActivityEditorDialog(context, plans: widget.plans, activity: activity);
     if (draft == null || !mounted) return;
     try {
-      await onSaveActivity(draft);
+      await widget.onSaveActivity(draft);
     } catch (_) {
       _showSaveError();
     }
@@ -217,7 +272,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     final draft = await showPlanEditorDialog(context);
     if (draft == null || !mounted) return;
     try {
-      await onSavePlan(draft);
+      await widget.onSavePlan(draft);
     } catch (_) {
       _showSaveError();
     }
@@ -227,7 +282,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     final draft = await showPlanEditorDialog(context, plan: plan);
     if (draft == null || !mounted) return;
     try {
-      await onSavePlan(draft);
+      await widget.onSavePlan(draft);
     } catch (_) {
       _showSaveError();
     }
@@ -240,7 +295,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     );
     if (!confirmed || !mounted) return;
     try {
-      await onDeleteActivity(activity);
+      await widget.onDeleteActivity(activity);
     } catch (_) {
       _showSaveError();
     }
@@ -253,7 +308,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     );
     if (!confirmed || !mounted) return;
     try {
-      await onDeletePlan(plan.id);
+      await widget.onDeletePlan(plan.id);
     } catch (_) {
       _showSaveError();
     }
@@ -276,7 +331,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
 
   Future<void> _toggleCompletion(CommunityActivity activity) async {
     try {
-      await onToggleCompletion(activity);
+      await widget.onToggleCompletion(activity);
     } catch (_) {
       _showSaveError();
     }
