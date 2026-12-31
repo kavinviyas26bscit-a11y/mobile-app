@@ -141,11 +141,18 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (activities.isEmpty)
-                  const AppSurfaceCard(
+                  AppSurfaceCard(
                     child: AppEmptyState(
                       icon: Icons.filter_list_off,
-                      title: 'No activities found',
-                      message: 'Try another completion filter or check back after your community adds activities.',
+                      title: _statusFilter == _ActivityStatusFilter.all ? 'No activities yet' : 'No matches found',
+                      message: _statusFilter == _ActivityStatusFilter.all
+                          ? 'Create a task, milestone, or update to start your community list.'
+                          : 'Try All to see every activity, or add something new.',
+                      action: FilledButton.icon(
+                        onPressed: _addActivity,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add activity'),
+                      ),
                     ),
                   )
                 else

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'core/widgets/app_loading_state.dart';
 import 'core/widgets/dativa_bottom_navigation.dart';
 import 'data/local/dativa_store.dart';
 import 'domain/models/community_activity.dart';
@@ -48,10 +49,12 @@ class _DativaAppState extends State<DativaApp> {
           DashboardScreen(
             activities: activities,
             onToggleCompletion: _store.toggleCompletion,
+            onOpenActivities: () => setState(() => _selectedIndex = 2),
           ),
           CalendarScreen(
             activities: activities,
             onToggleCompletion: _store.toggleCompletion,
+            onOpenActivities: () => setState(() => _selectedIndex = 2),
           ),
           ActivitiesScreen(
             activities: activities,
@@ -62,8 +65,15 @@ class _DativaAppState extends State<DativaApp> {
             onDeletePlan: _store.deletePlan,
             onToggleCompletion: _store.toggleCompletion,
           ),
-          const UpdatesScreen(),
-          const MilestonesScreen(),
+          UpdatesScreen(
+            activities: activities,
+            onOpenActivities: () => setState(() => _selectedIndex = 2),
+          ),
+          MilestonesScreen(
+            activities: activities,
+            onOpenActivities: () => setState(() => _selectedIndex = 2),
+            onToggleCompletion: _store.toggleCompletion,
+          ),
         ];
 
         return MaterialApp(
@@ -74,7 +84,10 @@ class _DativaAppState extends State<DativaApp> {
           themeMode: ThemeMode.system,
           home: Scaffold(
             body: !_store.isLoaded
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoadingState(
+                    title: 'Loading your community',
+                    message: 'Getting your saved plans and activities ready.',
+                  )
                 : _store.loadError != null
                     ? _loadErrorView()
                     : IndexedStack(index: _selectedIndex, children: screens),
@@ -99,8 +112,14 @@ class _DativaAppState extends State<DativaApp> {
           children: [
             const Icon(Icons.storage_outlined, size: 40),
             const SizedBox(height: 16),
-            const Text('Saved data could not be loaded.'),
-            const SizedBox(height: 12),
+            const Text('We could not load your saved community data.'),
+            const SizedBox(height: 8),
+            Text(
+              'Try again. If it still does not load, check your device storage settings.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: _store.load,
               icon: const Icon(Icons.refresh),

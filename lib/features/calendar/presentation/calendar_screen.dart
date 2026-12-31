@@ -11,11 +11,13 @@ class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
     this.activities = const [],
     this.onToggleCompletion,
+    this.onOpenActivities,
     super.key,
   });
 
   final List<CommunityActivity> activities;
   final Future<void> Function(CommunityActivity)? onToggleCompletion;
+  final VoidCallback? onOpenActivities;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -78,7 +80,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: AppEmptyState(
                       icon: Icons.event_busy_outlined,
                       title: 'Nothing scheduled',
-                      message: 'There are no tasks or milestones on $selectedDateLabel. Choose another date to browse the calendar.',
+                      message: 'No tasks or milestones are scheduled for $selectedDateLabel. Try another date or add an activity.',
+                      action: onOpenActivities == null
+                          ? null
+                          : FilledButton.icon(
+                              onPressed: onOpenActivities,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Add activity'),
+                            ),
                     ),
                   )
                 else

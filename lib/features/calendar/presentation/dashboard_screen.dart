@@ -11,11 +11,13 @@ class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     this.activities = const [],
     this.onToggleCompletion,
+    this.onOpenActivities,
     super.key,
   });
 
   final List<CommunityActivity> activities;
   final Future<void> Function(CommunityActivity)? onToggleCompletion;
+  final VoidCallback? onOpenActivities;
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +78,18 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (upcomingActivities.isEmpty)
-                  const AppSurfaceCard(
+                  AppSurfaceCard(
                     child: AppEmptyState(
                       icon: Icons.event_available_outlined,
                       title: 'Nothing planned yet',
-                      message: 'When someone adds a dated task, milestone, or community update, it will appear here.',
+                      message: 'Add a dated task, milestone, or update to start planning with your community.',
+                      action: onOpenActivities == null
+                          ? null
+                          : FilledButton.icon(
+                              onPressed: onOpenActivities,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Go to activities'),
+                            ),
                     ),
                   )
                 else
