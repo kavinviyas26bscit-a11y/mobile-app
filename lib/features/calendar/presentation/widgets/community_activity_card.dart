@@ -4,12 +4,16 @@ import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../domain/models/community_activity.dart';
 import '../../../../theme/app_tokens.dart';
 
+enum _ActivityCardAction { edit, delete }
+
 class CommunityActivityCard extends StatelessWidget {
   const CommunityActivityCard({
     required this.activity,
     this.showDate = true,
     this.showStatus = false,
     this.onToggleCompletion,
+    this.onEdit,
+    this.onDelete,
     super.key,
   });
 
@@ -17,6 +21,8 @@ class CommunityActivityCard extends StatelessWidget {
   final bool showDate;
   final bool showStatus;
   final VoidCallback? onToggleCompletion;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,44 @@ class CommunityActivityCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(activity.type.label.toUpperCase(), style: Theme.of(context).textTheme.labelMedium),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        activity.type.label.toUpperCase(),
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ),
+                    if (onEdit != null || onDelete != null)
+                      PopupMenuButton<_ActivityCardAction>(
+                        tooltip: 'Activity actions',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                        onSelected: (action) {
+                          switch (action) {
+                            case _ActivityCardAction.edit:
+                              onEdit?.call();
+                              break;
+                            case _ActivityCardAction.delete:
+                              onDelete?.call();
+                              break;
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          if (onEdit != null)
+                            const PopupMenuItem(
+                              value: _ActivityCardAction.edit,
+                              child: Text('Edit'),
+                            ),
+                          if (onDelete != null)
+                            const PopupMenuItem(
+                              value: _ActivityCardAction.delete,
+                              child: Text('Delete'),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(activity.title, style: Theme.of(context).textTheme.titleMedium),
                 if (activity.description.isNotEmpty) ...[

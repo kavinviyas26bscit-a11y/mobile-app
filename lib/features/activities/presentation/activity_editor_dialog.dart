@@ -11,6 +11,7 @@ class ActivityDraft {
     required this.date,
     required this.type,
     this.planId,
+    this.id,
   });
 
   final String title;
@@ -18,6 +19,7 @@ class ActivityDraft {
   final DateTime date;
   final ActivityType type;
   final String? planId;
+  final String? id;
 }
 
 class PlanDraft {
@@ -26,35 +28,39 @@ class PlanDraft {
     required this.description,
     required this.startDate,
     this.endDate,
+    this.id,
   });
 
   final String title;
   final String description;
   final DateTime startDate;
   final DateTime? endDate;
+  final String? id;
 }
 
 Future<ActivityDraft?> showActivityEditorDialog(
   BuildContext context, {
   required List<CalendarPlan> plans,
+  CommunityActivity? activity,
 }) {
   return showDialog<ActivityDraft?>(
     context: context,
-    builder: (context) => _ActivityEditorDialog(plans: plans),
+    builder: (context) => _ActivityEditorDialog(plans: plans, activity: activity),
   );
 }
 
-Future<PlanDraft?> showPlanEditorDialog(BuildContext context) {
+Future<PlanDraft?> showPlanEditorDialog(BuildContext context, {CalendarPlan? plan}) {
   return showDialog<PlanDraft?>(
     context: context,
-    builder: (context) => const _PlanEditorDialog(),
+    builder: (context) => _PlanEditorDialog(plan: plan),
   );
 }
 
 class _ActivityEditorDialog extends StatefulWidget {
-  const _ActivityEditorDialog({required this.plans});
+  const _ActivityEditorDialog({required this.plans, this.activity});
 
   final List<CalendarPlan> plans;
+  final CommunityActivity? activity;
 
   @override
   State<_ActivityEditorDialog> createState() => _ActivityEditorDialogState();
@@ -64,9 +70,21 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  ActivityType _type = ActivityType.task;
+  late ActivityType _type;
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   String _planId = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final activity = widget.activity;
+    _type = activity?.type ?? ActivityType.task;
+    _date = activity == null ? _date : DateUtils.dateOnly(activity.date);
+    final planId = activity?.planId;
+    _planId = planId != null && widget.plans.any((plan) => plan.id == planId) ? planId : '';
+    _titleController.text = activity?.title ?? '';
+    _descriptionController.text = activity?.description ?? '';
+  }
 
   @override
   void dispose() {
@@ -79,7 +97,7 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Create dated activity'),
+      title: Text(widget.activity == null ? 'Create dated activity' : 'Edit activity'),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -110,9 +128,9 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
                 items: ActivityType.values
                     .map((type) => DropdownMenuItem(value: type, child: Text(type.label)))
                     .toList(),
-                onChanged: (type) {
+                onChanged: widget.activity == null ? (type) {
                   if (type != null) setState(() => _type = type);
-                },
+                } : null,
               ),
               const SizedBox(height: AppSpacing.md),
               Align(
@@ -164,6 +182,7 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
     Navigator.pop(
       context,
       ActivityDraft(
+        id: widget.activity?.id,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         date: _date,
@@ -175,7 +194,9 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
 }
 
 class _PlanEditorDialog extends StatefulWidget {
-  const _PlanEditorDialog();
+  const _PlanEditorDialog({this.plan});
+
+  final CalendarPlan? plan;
 
   @override
   State<_PlanEditorDialog> createState() => _PlanEditorDialogState();
@@ -185,8 +206,18 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  DateTime _startDate = DateUtils.dateOnly(DateTime.now());
+  late DateTime _startDate;
   DateTime? _endDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final plan = widget.plan;
+    _titleController.text = plan?.title ?? '';
+    _descriptionController.text = plan?.description ?? '';
+    _startDate = DateUtils.dateOnly(plan?.startDate ?? DateTime.now());
+    _endDate = plan?.endDate == null ? null : DateUtils.dateOnly(plan!.endDate!);
+  }
 
   @override
   void dispose() {
@@ -198,7 +229,7 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Create plan'),
+      title: Text(widget.plan == null ? 'Create plan' : 'Edit plan'),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -268,7 +299,7 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _save, child: const Text('Save plan')),
+        FilledButton(onPressed: _save, child: Text(widget.plan == null ? 'Save plan' : 'Save changes')),
       ],
     );
   }
@@ -304,6 +335,7 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
     Navigator.pop(
       context,
       PlanDraft(
+        id: widget.plan?.id,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         startDate: _startDate,

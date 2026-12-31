@@ -19,6 +19,8 @@ class ActivitiesScreen extends StatefulWidget {
     this.plans = const [],
     required this.onSaveActivity,
     required this.onSavePlan,
+    required this.onDeleteActivity,
+    required this.onDeletePlan,
     required this.onToggleCompletion,
     super.key,
   });
@@ -27,6 +29,8 @@ class ActivitiesScreen extends StatefulWidget {
   final List<CalendarPlan> plans;
   final Future<void> Function(ActivityDraft draft) onSaveActivity;
   final Future<void> Function(PlanDraft draft) onSavePlan;
+  final Future<void> Function(CommunityActivity activity) onDeleteActivity;
+  final Future<void> Function(String planId) onDeletePlan;
   final Future<void> Function(CommunityActivity activity) onToggleCompletion;
 
   @override
@@ -78,10 +82,16 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                 ),
                 if (plans.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '${plans.length} saved ${plans.length == 1 ? 'plan' : 'plans'}',
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
+                  Text('Plans', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final plan in plans) ...[
+                    _PlanCard(
+                      plan: plan,
+                      onEdit: () => _editPlan(plan),
+                      onDelete: () => _deletePlan(plan),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                 ],
                 const SizedBox(height: AppSpacing.md),
                 AppSurfaceCard(
@@ -147,6 +157,8 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                       onToggleCompletion: activity.type == ActivityType.update
                           ? null
                           : () => _toggleCompletion(activity),
+                      onEdit: () => _editActivity(activity),
+                      onDelete: () => _deleteActivity(activity),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -184,6 +196,16 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     }
   }
 
+  Future<void> _editActivity(CommunityActivity activity) async {
+    final draft = await showActivityEditorDialog(context, plans: plans, activity: activity);
+    if (draft == null || !mounted) return;
+    try {
+      await onSaveActivity(draft);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
   Future<void> _addPlan() async {
     final draft = await showPlanEditorDialog(context);
     if (draft == null || !mounted) return;
@@ -192,6 +214,57 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     } catch (_) {
       _showSaveError();
     }
+  }
+
+  Future<void> _editPlan(CalendarPlan plan) async {
+    final draft = await showPlanEditorDialog(context, plan: plan);
+    if (draft == null || !mounted) return;
+    try {
+      await onSavePlan(draft);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  Future<void> _deleteActivity(CommunityActivity activity) async {
+    final confirmed = await _confirmDelete(
+      title: 'Delete activity?',
+      message: '"${activity.title}" will be removed from your calendar permanently.',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await onDeleteActivity(activity);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  Future<void> _deletePlan(CalendarPlan plan) async {
+    final confirmed = await _confirmDelete(
+      title: 'Delete plan?',
+      message: '"${plan.title}" will be removed. Its activities and milestones will stay in your calendar, unlinked from this plan.',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await onDeletePlan(plan.id);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  Future<bool> _confirmDelete({required String title, required String message}) async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+              FilledButton.tonal(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   Future<void> _toggleCompletion(CommunityActivity activity) async {
@@ -206,6 +279,46 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Could not save this change on the device.')),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.plan, required this.onEdit, required this.onDelete});
+
+  final CalendarPlan plan;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final dates = MaterialLocalizations.of(context);
+    final dateLabel = plan.endDate == null
+        ? dates.formatMediumDate(plan.startDate)
+        : '${dates.formatMediumDate(plan.startDate)} - ${dates.formatMediumDate(plan.endDate!)}';
+
+    return AppSurfaceCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(plan.title, style: Theme.of(context).textTheme.titleMedium),
+                if (plan.description.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(plan.description, style: Theme.of(context).textTheme.bodyMedium),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(dateLabel, style: Theme.of(context).textTheme.labelMedium),
+              ],
+            ),
+          ),
+          IconButton(tooltip: 'Edit plan', onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
+          IconButton(tooltip: 'Delete plan', onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+        ],
+      ),
     );
   }
 }

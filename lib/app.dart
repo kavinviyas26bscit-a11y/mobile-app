@@ -52,6 +52,8 @@ class _DativaAppState extends State<DativaApp> {
             plans: _store.plans,
             onSaveActivity: _saveActivity,
             onSavePlan: _savePlan,
+            onDeleteActivity: _store.deleteActivity,
+            onDeletePlan: _store.deletePlan,
             onToggleCompletion: _store.toggleCompletion,
           ),
           const UpdatesScreen(),
@@ -107,38 +109,79 @@ class _DativaAppState extends State<DativaApp> {
   Future<void> _saveActivity(ActivityDraft draft) async {
     switch (draft.type) {
       case ActivityType.task:
-        await _store.addDatedActivity(
-          title: draft.title,
-          description: draft.description,
-          date: draft.date,
-          type: DatedActivityType.task,
-          planId: draft.planId,
-        );
+        if (draft.id == null) {
+          await _store.addDatedActivity(
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            type: DatedActivityType.task,
+            planId: draft.planId,
+          );
+        } else {
+          await _store.updateDatedActivity(
+            id: draft.id!,
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            planId: draft.planId,
+          );
+        }
         break;
       case ActivityType.update:
-        await _store.addDatedActivity(
-          title: draft.title,
-          description: draft.description,
-          date: draft.date,
-          type: DatedActivityType.update,
-          planId: draft.planId,
-        );
+        if (draft.id == null) {
+          await _store.addDatedActivity(
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            type: DatedActivityType.update,
+            planId: draft.planId,
+          );
+        } else {
+          await _store.updateDatedActivity(
+            id: draft.id!,
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            planId: draft.planId,
+          );
+        }
         break;
       case ActivityType.milestone:
-        await _store.addMilestone(
-          title: draft.title,
-          description: draft.description,
-          date: draft.date,
-          planId: draft.planId,
-        );
+        if (draft.id == null) {
+          await _store.addMilestone(
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            planId: draft.planId,
+          );
+        } else {
+          await _store.updateMilestone(
+            id: draft.id!,
+            title: draft.title,
+            description: draft.description,
+            date: draft.date,
+            planId: draft.planId,
+          );
+        }
         break;
     }
   }
 
-  Future<void> _savePlan(PlanDraft draft) => _store.addPlan(
+  Future<void> _savePlan(PlanDraft draft) {
+    if (draft.id == null) {
+      return _store.addPlan(
         title: draft.title,
         description: draft.description,
         startDate: draft.startDate,
         endDate: draft.endDate,
       );
+    }
+    return _store.updatePlan(
+      id: draft.id!,
+      title: draft.title,
+      description: draft.description,
+      startDate: draft.startDate,
+      endDate: draft.endDate,
+    );
+  }
 }

@@ -20,6 +20,7 @@ class CommunityActivity {
     required this.date,
     required this.type,
     this.isCompleted = false,
+    this.planId,
   });
 
   final String id;
@@ -28,6 +29,7 @@ class CommunityActivity {
   final DateTime date;
   final ActivityType type;
   final bool isCompleted;
+  final String? planId;
 
   factory CommunityActivity.fromDatedActivity(DatedActivity activity) => CommunityActivity(
         id: activity.id,
@@ -39,6 +41,7 @@ class CommunityActivity {
           DatedActivityType.update => ActivityType.update,
         },
         isCompleted: activity.isCompleted ?? false,
+        planId: activity.planId,
       );
 
   factory CommunityActivity.fromMilestone(Milestone milestone) => CommunityActivity(
@@ -48,5 +51,6 @@ class CommunityActivity {
         date: milestone.date,
         type: ActivityType.milestone,
         isCompleted: milestone.isCompleted,
+        planId: milestone.planId,
       );
 }

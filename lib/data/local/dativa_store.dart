@@ -65,6 +65,70 @@ class DativaStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updatePlan({
+    required String id,
+    required String title,
+    required String description,
+    required DateTime startDate,
+    DateTime? endDate,
+  }) async {
+    final index = _plans.indexWhere((plan) => plan.id == id);
+    if (index == -1) return;
+    final current = _plans[index];
+    final next = [..._plans];
+    next[index] = CalendarPlan(
+      id: current.id,
+      title: title,
+      description: description,
+      startDate: startDate,
+      endDate: endDate,
+      createdAt: current.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await _repository.savePlans(next);
+    _plans = next;
+    notifyListeners();
+  }
+
+  Future<void> deletePlan(String id) async {
+    final nextPlans = _plans.where((plan) => plan.id != id).toList();
+    if (nextPlans.length == _plans.length) return;
+    final nextActivities = _datedActivities
+        .map((activity) => activity.planId == id
+            ? DatedActivity(
+                id: activity.id,
+                title: activity.title,
+                description: activity.description,
+                date: activity.date,
+                type: activity.type,
+                isCompleted: activity.isCompleted,
+                createdAt: activity.createdAt,
+                updatedAt: DateTime.now(),
+              )
+            : activity)
+        .toList();
+    final nextMilestones = _milestones
+        .map((milestone) => milestone.planId == id
+            ? Milestone(
+                id: milestone.id,
+                title: milestone.title,
+                description: milestone.description,
+                date: milestone.date,
+                isCompleted: milestone.isCompleted,
+                createdAt: milestone.createdAt,
+                updatedAt: DateTime.now(),
+              )
+            : milestone)
+        .toList();
+    await _repository.saveActivities(nextActivities);
+    await _repository.saveMilestones(nextMilestones);
+    await _repository.savePlans(nextPlans);
+    _datedActivities = nextActivities;
+    _milestones = nextMilestones;
+    _plans = nextPlans;
+    notifyListeners();
+  }
+
   Future<void> addDatedActivity({
     required String title,
     required String description,
@@ -89,6 +153,33 @@ class DativaStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateDatedActivity({
+    required String id,
+    required String title,
+    required String description,
+    required DateTime date,
+    required String? planId,
+  }) async {
+    final index = _datedActivities.indexWhere((activity) => activity.id == id);
+    if (index == -1) return;
+    final current = _datedActivities[index];
+    final next = [..._datedActivities];
+    next[index] = DatedActivity(
+      id: current.id,
+      planId: planId,
+      title: title,
+      description: description,
+      date: date,
+      type: current.type,
+      isCompleted: current.isCompleted,
+      createdAt: current.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await _repository.saveActivities(next);
+    _datedActivities = next;
+    notifyListeners();
+  }
+
   Future<void> addMilestone({
     required String title,
     required String description,
@@ -107,6 +198,47 @@ class DativaStore extends ChangeNotifier {
     final next = [..._milestones, milestone];
     await _repository.saveMilestones(next);
     _milestones = next;
+    notifyListeners();
+  }
+
+  Future<void> updateMilestone({
+    required String id,
+    required String title,
+    required String description,
+    required DateTime date,
+    required String? planId,
+  }) async {
+    final index = _milestones.indexWhere((milestone) => milestone.id == id);
+    if (index == -1) return;
+    final current = _milestones[index];
+    final next = [..._milestones];
+    next[index] = Milestone(
+      id: current.id,
+      planId: planId,
+      title: title,
+      description: description,
+      date: date,
+      isCompleted: current.isCompleted,
+      createdAt: current.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await _repository.saveMilestones(next);
+    _milestones = next;
+    notifyListeners();
+  }
+
+  Future<void> deleteActivity(CommunityActivity activity) async {
+    if (activity.type == ActivityType.milestone) {
+      final next = _milestones.where((item) => item.id != activity.id).toList();
+      if (next.length == _milestones.length) return;
+      await _repository.saveMilestones(next);
+      _milestones = next;
+    } else {
+      final next = _datedActivities.where((item) => item.id != activity.id).toList();
+      if (next.length == _datedActivities.length) return;
+      await _repository.saveActivities(next);
+      _datedActivities = next;
+    }
     notifyListeners();
   }
 
