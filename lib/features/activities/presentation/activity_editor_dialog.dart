@@ -79,7 +79,7 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Add activity'),
+      title: const Text('Create dated activity'),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -90,21 +90,23 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
                 controller: _titleController,
                 autofocus: true,
                 decoration: const InputDecoration(labelText: 'Title'),
+                maxLength: 100,
                 textCapitalization: TextCapitalization.sentences,
                 validator: (value) => value == null || value.trim().isEmpty ? 'Enter a title' : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Details (optional)'),
+                decoration: const InputDecoration(labelText: 'Optional details'),
                 minLines: 2,
                 maxLines: 4,
+                maxLength: 500,
                 textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<ActivityType>(
                 value: _type,
-                decoration: const InputDecoration(labelText: 'Type'),
+                decoration: const InputDecoration(labelText: 'Activity type'),
                 items: ActivityType.values
                     .map((type) => DropdownMenuItem(value: type, child: Text(type.label)))
                     .toList(),
@@ -118,7 +120,7 @@ class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
                 child: OutlinedButton.icon(
                   onPressed: _chooseDate,
                   icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text(localizations.formatMediumDate(_date)),
+                  label: Text('Date: ${localizations.formatMediumDate(_date)}'),
                 ),
               ),
               if (widget.plans.isNotEmpty) ...[
