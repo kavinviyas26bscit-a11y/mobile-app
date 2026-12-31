@@ -16,6 +16,6 @@ The dashboard and browsing screens use `CommunityActivity`, a compact projection
 
 ## Offline storage shape
 
-Store plans, dated activities, and milestones as separate collections keyed by `id`. Query activities and milestones by `date`, and use `planId` to show all items belonging to a plan. Dates serialize as ISO-8601 strings and round-trip through `DateTime.parse`.
+`DativaRepository` stores plans, dated activities, and milestones as separate JSON collections in `shared_preferences`, each keyed by its own versioned preference key. Query activities and milestones by `date`, and use `planId` to show all items belonging to a plan. Dates serialize as ISO-8601 strings and round-trip through `DateTime.parse`.
 
-Persistence, ID generation, and schema migrations are not implemented in this step; the models are ready for a local repository to provide them.
+IDs are generated locally by `DativaStore`. Schema migrations are not implemented yet; the versioned keys leave room for a future migration when the record shape changes.

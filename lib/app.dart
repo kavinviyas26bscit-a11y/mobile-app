@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'core/widgets/dativa_bottom_navigation.dart';
+import 'data/local/dativa_store.dart';
 import 'domain/models/community_activity.dart';
+import 'domain/models/dated_activity.dart';
 import 'features/activities/presentation/activities_screen.dart';
+import 'features/activities/presentation/activity_editor_dialog.dart';
 import 'features/calendar/presentation/calendar_screen.dart';
 import 'features/calendar/presentation/dashboard_screen.dart';
 import 'features/milestones/presentation/milestones_screen.dart';
@@ -17,33 +22,123 @@ class DativaApp extends StatefulWidget {
 }
 
 class _DativaAppState extends State<DativaApp> {
+  late final DativaStore _store;
   int _selectedIndex = 0;
 
-  static const _activities = <CommunityActivity>[];
+  @override
+  void initState() {
+    super.initState();
+    _store = DativaStore();
+    unawaited(_store.load());
+  }
 
-  static const _screens = <Widget>[
-    DashboardScreen(activities: _activities),
-    CalendarScreen(activities: _activities),
-    ActivitiesScreen(activities: _activities),
-    UpdatesScreen(),
-    MilestonesScreen(),
-  ];
+  @override
+  void dispose() {
+    _store.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Dativa',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: _screens),
-        bottomNavigationBar: DativaBottomNavigation(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+    return AnimatedBuilder(
+      animation: _store,
+      builder: (context, _) {
+        final activities = _store.activities;
+        final screens = <Widget>[
+          DashboardScreen(activities: activities),
+          CalendarScreen(activities: activities),
+          ActivitiesScreen(
+            activities: activities,
+            plans: _store.plans,
+            onSaveActivity: _saveActivity,
+            onSavePlan: _savePlan,
+            onToggleCompletion: _store.toggleCompletion,
+          ),
+          const UpdatesScreen(),
+          const MilestonesScreen(),
+        ];
+
+        return MaterialApp(
+          title: 'Dativa',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
+          home: Scaffold(
+            body: !_store.isLoaded
+                ? const Center(child: CircularProgressIndicator())
+                : _store.loadError != null
+                    ? _loadErrorView()
+                    : IndexedStack(index: _selectedIndex, children: screens),
+            bottomNavigationBar: _store.isLoaded && _store.loadError == null
+                ? DativaBottomNavigation(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                  )
+                : null,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _loadErrorView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.storage_outlined, size: 40),
+            const SizedBox(height: 16),
+            const Text('Saved data could not be loaded.'),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _store.load,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Future<void> _saveActivity(ActivityDraft draft) async {
+    switch (draft.type) {
+      case ActivityType.task:
+        await _store.addDatedActivity(
+          title: draft.title,
+          description: draft.description,
+          date: draft.date,
+          type: DatedActivityType.task,
+          planId: draft.planId,
+        );
+        break;
+      case ActivityType.update:
+        await _store.addDatedActivity(
+          title: draft.title,
+          description: draft.description,
+          date: draft.date,
+          type: DatedActivityType.update,
+          planId: draft.planId,
+        );
+        break;
+      case ActivityType.milestone:
+        await _store.addMilestone(
+          title: draft.title,
+          description: draft.description,
+          date: draft.date,
+          planId: draft.planId,
+        );
+        break;
+    }
+  }
+
+  Future<void> _savePlan(PlanDraft draft) => _store.addPlan(
+        title: draft.title,
+        description: draft.description,
+        startDate: draft.startDate,
+        endDate: draft.endDate,
+      );
 }

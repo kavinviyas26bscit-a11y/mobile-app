@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
 import '../../../core/widgets/app_surface_card.dart';
+import '../../../domain/models/calendar_plan.dart';
 import '../../../domain/models/community_activity.dart';
 import '../../../theme/app_tokens.dart';
+import 'activity_editor_dialog.dart';
 import '../../calendar/presentation/widgets/community_activity_card.dart';
 
 enum _ActivityStatusFilter { all, open, completed }
@@ -14,10 +16,18 @@ enum _ActivityDateOrder { earliestFirst, latestFirst }
 class ActivitiesScreen extends StatefulWidget {
   const ActivitiesScreen({
     this.activities = const [],
+    this.plans = const [],
+    required this.onSaveActivity,
+    required this.onSavePlan,
+    required this.onToggleCompletion,
     super.key,
   });
 
   final List<CommunityActivity> activities;
+  final List<CalendarPlan> plans;
+  final Future<void> Function(ActivityDraft draft) onSaveActivity;
+  final Future<void> Function(PlanDraft draft) onSavePlan;
+  final Future<void> Function(CommunityActivity activity) onToggleCompletion;
 
   @override
   State<ActivitiesScreen> createState() => _ActivitiesScreenState();
@@ -47,6 +57,33 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _addActivity,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Activity'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _addPlan,
+                        icon: const Icon(Icons.event_note_outlined),
+                        label: const Text('Plan'),
+                      ),
+                    ),
+                  ],
+                ),
+                if (plans.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '${plans.length} saved ${plans.length == 1 ? 'plan' : 'plans'}',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
                 AppSurfaceCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,6 +144,9 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                       key: ValueKey(activity.id),
                       activity: activity,
                       showStatus: true,
+                      onToggleCompletion: activity.type == ActivityType.update
+                          ? null
+                          : () => _toggleCompletion(activity),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -131,6 +171,41 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
       label: Text(label),
       selected: _statusFilter == filter,
       onSelected: (_) => setState(() => _statusFilter = filter),
+    );
+  }
+
+  Future<void> _addActivity() async {
+    final draft = await showActivityEditorDialog(context, plans: plans);
+    if (draft == null || !mounted) return;
+    try {
+      await onSaveActivity(draft);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  Future<void> _addPlan() async {
+    final draft = await showPlanEditorDialog(context);
+    if (draft == null || !mounted) return;
+    try {
+      await onSavePlan(draft);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  Future<void> _toggleCompletion(CommunityActivity activity) async {
+    try {
+      await onToggleCompletion(activity);
+    } catch (_) {
+      _showSaveError();
+    }
+  }
+
+  void _showSaveError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not save this change on the device.')),
     );
   }
 }

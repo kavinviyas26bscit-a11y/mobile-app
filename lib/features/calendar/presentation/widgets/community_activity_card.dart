@@ -9,12 +9,14 @@ class CommunityActivityCard extends StatelessWidget {
     required this.activity,
     this.showDate = true,
     this.showStatus = false,
+    this.onToggleCompletion,
     super.key,
   });
 
   final CommunityActivity activity;
   final bool showDate;
   final bool showStatus;
+  final VoidCallback? onToggleCompletion;
 
   @override
   Widget build(BuildContext context) {
@@ -56,11 +58,23 @@ class CommunityActivityCard extends StatelessWidget {
                 ],
                 if (showStatus && activity.type != ActivityType.update) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    activity.isCompleted ? 'Completed' : 'Open',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: activity.isCompleted ? colors.primary : colors.onSurfaceVariant,
+                  Row(
+                    children: [
+                      Text(
+                        activity.isCompleted ? 'Completed' : 'Open',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: activity.isCompleted ? colors.primary : colors.onSurfaceVariant,
+                            ),
+                      ),
+                      const Spacer(),
+                      if (onToggleCompletion != null)
+                        IconButton(
+                          tooltip: activity.isCompleted ? 'Mark as open' : 'Mark as completed',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onToggleCompletion,
+                          icon: Icon(activity.isCompleted ? Icons.undo_outlined : Icons.check),
                         ),
+                    ],
                   ),
                 ],
               ],
