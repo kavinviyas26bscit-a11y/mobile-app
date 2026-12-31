@@ -15,6 +15,7 @@ class CommunityActivity {
     required this.description,
     required this.date,
     required this.type,
+    this.isCompleted = false,
   });
 
   final String id;
@@ -22,4 +23,5 @@ class CommunityActivity {
   final String description;
   final DateTime date;
   final ActivityType type;
+  final bool isCompleted;
 }

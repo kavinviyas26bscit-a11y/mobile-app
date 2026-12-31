@@ -28,6 +28,11 @@ class DativaBottomNavigation extends StatelessWidget {
           label: 'Calendar',
         ),
         NavigationDestination(
+          icon: Icon(Icons.view_list_outlined),
+          selectedIcon: Icon(Icons.view_list),
+          label: 'Activities',
+        ),
+        NavigationDestination(
           icon: Icon(Icons.dynamic_feed_outlined),
           selectedIcon: Icon(Icons.dynamic_feed),
           label: 'Updates',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/widgets/dativa_bottom_navigation.dart';
 import 'domain/models/community_activity.dart';
+import 'features/activities/presentation/activities_screen.dart';
 import 'features/calendar/presentation/calendar_screen.dart';
 import 'features/calendar/presentation/dashboard_screen.dart';
 import 'features/milestones/presentation/milestones_screen.dart';
@@ -23,6 +24,7 @@ class _DativaAppState extends State<DativaApp> {
   static const _screens = <Widget>[
     DashboardScreen(activities: _activities),
     CalendarScreen(activities: _activities),
+    ActivitiesScreen(activities: _activities),
     UpdatesScreen(),
     MilestonesScreen(),
   ];

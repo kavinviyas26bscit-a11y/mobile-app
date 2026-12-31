@@ -8,11 +8,13 @@ class CommunityActivityCard extends StatelessWidget {
   const CommunityActivityCard({
     required this.activity,
     this.showDate = true,
+    this.showStatus = false,
     super.key,
   });
 
   final CommunityActivity activity;
   final bool showDate;
+  final bool showStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,15 @@ class CommunityActivityCard extends StatelessWidget {
                   Text(
                     MaterialLocalizations.of(context).formatMediumDate(activity.date),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.primary),
+                  ),
+                ],
+                if (showStatus && activity.type != ActivityType.update) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    activity.isCompleted ? 'Completed' : 'Open',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: activity.isCompleted ? colors.primary : colors.onSurfaceVariant,
+                        ),
                   ),
                 ],
               ],
