@@ -21,7 +21,7 @@ class CommunityActivityCard extends StatelessWidget {
   final CommunityActivity activity;
   final bool showDate;
   final bool showStatus;
-  final VoidCallback? onToggleCompletion;
+  final Future<void> Function()? onToggleCompletion;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
@@ -106,7 +106,7 @@ class CommunityActivityCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        activity.isCompleted ? 'Completed' : 'Open',
+                        activity.isCompleted ? 'Completed' : 'Incomplete',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: activity.isCompleted ? colors.primary : colors.onSurfaceVariant,
                             ),
@@ -114,9 +114,9 @@ class CommunityActivityCard extends StatelessWidget {
                       const Spacer(),
                       if (onToggleCompletion != null)
                         IconButton(
-                          tooltip: activity.isCompleted ? 'Mark as open' : 'Mark as completed',
+                          tooltip: activity.isCompleted ? 'Mark as incomplete' : 'Mark as complete',
                           visualDensity: VisualDensity.compact,
-                          onPressed: onToggleCompletion,
+                          onPressed: onToggleCompletion == null ? null : () => _toggleCompletion(context),
                           icon: Icon(activity.isCompleted ? Icons.undo_outlined : Icons.check),
                         ),
                     ],
@@ -128,5 +128,16 @@ class CommunityActivityCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _toggleCompletion(BuildContext context) async {
+    try {
+      await onToggleCompletion?.call();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save this change on the device.')),
+      );
+    }
   }
 }

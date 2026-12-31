@@ -45,8 +45,14 @@ class _DativaAppState extends State<DativaApp> {
       builder: (context, _) {
         final activities = _store.activities;
         final screens = <Widget>[
-          DashboardScreen(activities: activities),
-          CalendarScreen(activities: activities),
+          DashboardScreen(
+            activities: activities,
+            onToggleCompletion: _store.toggleCompletion,
+          ),
+          CalendarScreen(
+            activities: activities,
+            onToggleCompletion: _store.toggleCompletion,
+          ),
           ActivitiesScreen(
             activities: activities,
             plans: _store.plans,

@@ -10,10 +10,12 @@ import 'widgets/community_activity_card.dart';
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
     this.activities = const [],
+    this.onToggleCompletion,
     super.key,
   });
 
   final List<CommunityActivity> activities;
+  final Future<void> Function(CommunityActivity)? onToggleCompletion;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -85,6 +87,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       key: ValueKey(activity.id),
                       activity: activity,
                       showDate: false,
+                      showStatus: true,
+                      onToggleCompletion: onToggleCompletion == null
+                          ? null
+                          : () => onToggleCompletion!(activity),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

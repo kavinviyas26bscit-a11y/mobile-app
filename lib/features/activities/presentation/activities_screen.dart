@@ -9,7 +9,7 @@ import '../../../theme/app_tokens.dart';
 import 'activity_editor_dialog.dart';
 import '../../calendar/presentation/widgets/community_activity_card.dart';
 
-enum _ActivityStatusFilter { all, open, completed }
+enum _ActivityStatusFilter { all, incomplete, completed }
 
 enum _ActivityDateOrder { earliestFirst, latestFirst }
 
@@ -127,13 +127,13 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                         runSpacing: AppSpacing.sm,
                         children: [
                           _statusChip('All', _ActivityStatusFilter.all),
-                          _statusChip('Open', _ActivityStatusFilter.open),
+                          _statusChip('Incomplete', _ActivityStatusFilter.incomplete),
                           _statusChip('Completed', _ActivityStatusFilter.completed),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Open and completed filters apply to tasks and milestones. Updates appear under All.',
+                        'Completion filters apply to tasks and milestones. Updates appear under All.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -173,7 +173,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
   bool _matchesStatus(CommunityActivity activity) {
     return switch (_statusFilter) {
       _ActivityStatusFilter.all => true,
-      _ActivityStatusFilter.open => activity.type != ActivityType.update && !activity.isCompleted,
+      _ActivityStatusFilter.incomplete => activity.type != ActivityType.update && !activity.isCompleted,
       _ActivityStatusFilter.completed => activity.type != ActivityType.update && activity.isCompleted,
     };
   }

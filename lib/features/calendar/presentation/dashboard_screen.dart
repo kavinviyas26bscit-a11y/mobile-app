@@ -10,10 +10,12 @@ import 'widgets/community_activity_card.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     this.activities = const [],
+    this.onToggleCompletion,
     super.key,
   });
 
   final List<CommunityActivity> activities;
+  final Future<void> Function(CommunityActivity)? onToggleCompletion;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +88,10 @@ class DashboardScreen extends StatelessWidget {
                     CommunityActivityCard(
                       key: ValueKey(activity.id),
                       activity: activity,
+                      showStatus: true,
+                      onToggleCompletion: activity.type == ActivityType.update || onToggleCompletion == null
+                          ? null
+                          : () => onToggleCompletion!(activity),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

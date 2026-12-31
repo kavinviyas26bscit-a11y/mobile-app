@@ -248,8 +248,9 @@ class DativaStore extends ChangeNotifier {
     if (activity.type == ActivityType.milestone) {
       final index = _milestones.indexWhere((item) => item.id == activity.id);
       if (index == -1) return;
-      final item = _milestones[index];
-      final next = [..._milestones];
+      final previous = _milestones;
+      final item = previous[index];
+      final next = [...previous];
       next[index] = Milestone(
         id: item.id,
         planId: item.planId,
@@ -260,13 +261,21 @@ class DativaStore extends ChangeNotifier {
         createdAt: item.createdAt,
         updatedAt: DateTime.now(),
       );
-      await _repository.saveMilestones(next);
       _milestones = next;
+      notifyListeners();
+      try {
+        await _repository.saveMilestones(next);
+      } catch (_) {
+        _milestones = previous;
+        notifyListeners();
+        rethrow;
+      }
     } else {
       final index = _datedActivities.indexWhere((item) => item.id == activity.id);
       if (index == -1) return;
-      final item = _datedActivities[index];
-      final next = [..._datedActivities];
+      final previous = _datedActivities;
+      final item = previous[index];
+      final next = [...previous];
       next[index] = DatedActivity(
         id: item.id,
         planId: item.planId,
@@ -278,11 +287,16 @@ class DativaStore extends ChangeNotifier {
         createdAt: item.createdAt,
         updatedAt: DateTime.now(),
       );
-      await _repository.saveActivities(next);
       _datedActivities = next;
+      notifyListeners();
+      try {
+        await _repository.saveActivities(next);
+      } catch (_) {
+        _datedActivities = previous;
+        notifyListeners();
+        rethrow;
+      }
     }
-
-    notifyListeners();
   }
 
   String _newId(String prefix) {

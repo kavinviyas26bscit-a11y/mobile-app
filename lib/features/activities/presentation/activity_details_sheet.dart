@@ -75,7 +75,7 @@ class ActivityDetailsSheet extends StatelessWidget {
               _DetailRow(
                 icon: activity.isCompleted ? Icons.task_alt : Icons.radio_button_unchecked,
                 label: 'Completion status',
-                value: activity.isCompleted ? 'Completed' : 'Open',
+              value: activity.isCompleted ? 'Completed' : 'Incomplete',
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
