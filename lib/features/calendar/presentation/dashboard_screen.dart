@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
+import '../../../core/widgets/app_responsive_content.dart';
 import '../../../core/widgets/app_surface_card.dart';
 import '../../../domain/models/community_activity.dart';
 import '../../../theme/app_tokens.dart';
@@ -29,7 +30,9 @@ class DashboardScreen extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
 
     return SafeArea(
-      child: Column(
+      child: AppResponsiveContent(
+        maxWidth: 720,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppPageHeader(
@@ -108,6 +111,7 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

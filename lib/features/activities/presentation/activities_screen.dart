@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
+import '../../../core/widgets/app_responsive_content.dart';
 import '../../../core/widgets/app_surface_card.dart';
 import '../../../domain/models/calendar_plan.dart';
 import '../../../domain/models/community_activity.dart';
@@ -65,7 +66,9 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
         .toList(growable: false);
 
     return SafeArea(
-      child: Column(
+      child: AppResponsiveContent(
+        maxWidth: 760,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppPageHeader(
@@ -76,22 +79,19 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
               children: [
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _addActivity,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Activity'),
-                      ),
+                    FilledButton.icon(
+                      onPressed: _addActivity,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add activity'),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _addPlan,
-                        icon: const Icon(Icons.event_note_outlined),
-                        label: const Text('Plan'),
-                      ),
+                    OutlinedButton.icon(
+                      onPressed: _addPlan,
+                      icon: const Icon(Icons.event_note_outlined),
+                      label: const Text('New plan'),
                     ),
                   ],
                 ),
@@ -224,6 +224,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

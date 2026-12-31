@@ -23,6 +23,8 @@ class DativaApp extends StatefulWidget {
 }
 
 class _DativaAppState extends State<DativaApp> {
+  static const _wideLayoutBreakpoint = 840.0;
+
   late final DativaStore _store;
   int _selectedIndex = 0;
 
@@ -90,11 +92,66 @@ class _DativaAppState extends State<DativaApp> {
                   )
                 : _store.loadError != null
                     ? _loadErrorView()
-                    : IndexedStack(index: _selectedIndex, children: screens),
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final useNavigationRail = constraints.maxWidth >= _wideLayoutBreakpoint;
+                          return Row(
+                            children: [
+                              if (useNavigationRail)
+                                SafeArea(
+                                  child: NavigationRail(
+                                    minWidth: 84,
+                                    labelType: NavigationRailLabelType.all,
+                                    selectedIndex: _selectedIndex,
+                                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                                    destinations: const [
+                                      NavigationRailDestination(
+                                        icon: Icon(Icons.home_outlined),
+                                        selectedIcon: Icon(Icons.home),
+                                        label: Text('Home'),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: Icon(Icons.calendar_month_outlined),
+                                        selectedIcon: Icon(Icons.calendar_month),
+                                        label: Text('Calendar'),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: Icon(Icons.view_list_outlined),
+                                        selectedIcon: Icon(Icons.view_list),
+                                        label: Text('Activities'),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: Icon(Icons.dynamic_feed_outlined),
+                                        selectedIcon: Icon(Icons.dynamic_feed),
+                                        label: Text('Updates'),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: Icon(Icons.flag_outlined),
+                                        selectedIcon: Icon(Icons.flag),
+                                        label: Text('Milestones'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              Expanded(child: IndexedStack(index: _selectedIndex, children: screens)),
+                            ],
+                          );
+                        },
+                      ),
             bottomNavigationBar: _store.isLoaded && _store.loadError == null
-                ? DativaBottomNavigation(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                ? LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth >= _wideLayoutBreakpoint) return const SizedBox.shrink();
+                      return Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: DativaBottomNavigation(
+                            selectedIndex: _selectedIndex,
+                            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                          ),
+                        ),
+                      );
+                    },
                   )
                 : null,
           ),

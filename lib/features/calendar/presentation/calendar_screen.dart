@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_page_header.dart';
+import '../../../core/widgets/app_responsive_content.dart';
 import '../../../core/widgets/app_surface_card.dart';
 import '../../../domain/models/community_activity.dart';
 import '../../../theme/app_tokens.dart';
@@ -48,7 +49,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final selectedDateLabel = MaterialLocalizations.of(context).formatMediumDate(_selectedDate);
 
     return SafeArea(
-      child: Column(
+      child: AppResponsiveContent(
+        maxWidth: 760,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppPageHeader(
@@ -59,17 +62,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
               children: [
-                AppSurfaceCard(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: MonthCalendarView(
-                    month: _visibleMonth,
-                    selectedDate: _selectedDate,
-                    activities: widget.activities,
-                    minMonth: DateTime(today.year - 5, today.month),
-                    maxMonth: DateTime(today.year + 5, today.month),
-                    onMonthChanged: _changeMonth,
-                    onDateSelected: _selectDate,
-                    onGoToToday: _goToToday,
+                AppResponsiveContent(
+                  maxWidth: 560,
+                  child: AppSurfaceCard(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: MonthCalendarView(
+                      month: _visibleMonth,
+                      selectedDate: _selectedDate,
+                      activities: widget.activities,
+                      minMonth: DateTime(today.year - 5, today.month),
+                      maxMonth: DateTime(today.year + 5, today.month),
+                      onMonthChanged: _changeMonth,
+                      onDateSelected: _selectDate,
+                      onGoToToday: _goToToday,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -120,6 +126,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
