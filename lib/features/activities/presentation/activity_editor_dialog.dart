@@ -184,6 +184,7 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   DateTime _startDate = DateUtils.dateOnly(DateTime.now());
+  DateTime? _endDate;
 
   @override
   void dispose() {
@@ -205,7 +206,8 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
               TextFormField(
                 controller: _titleController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Plan name'),
+                decoration: const InputDecoration(labelText: 'Plan title'),
+                maxLength: 80,
                 textCapitalization: TextCapitalization.sentences,
                 validator: (value) => value == null || value.trim().isEmpty ? 'Enter a plan name' : null,
               ),
@@ -215,16 +217,48 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
                 decoration: const InputDecoration(labelText: 'Description (optional)'),
                 minLines: 2,
                 maxLines: 4,
+                maxLength: 500,
                 textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: AppSpacing.md),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: _chooseStartDate,
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text('Starts ${MaterialLocalizations.of(context).formatMediumDate(_startDate)}'),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Plan dates', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _chooseStartDate,
+                      icon: const Icon(Icons.event_outlined),
+                      label: Text('Starts ${MaterialLocalizations.of(context).formatMediumDate(_startDate)}'),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (_endDate == null)
+                    TextButton.icon(
+                      onPressed: _chooseEndDate,
+                      icon: const Icon(Icons.event_available_outlined),
+                      label: const Text('Add an end date (optional)'),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _chooseEndDate,
+                            icon: const Icon(Icons.event_available_outlined),
+                            label: Text('Ends ${MaterialLocalizations.of(context).formatMediumDate(_endDate!)}'),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Remove end date',
+                          onPressed: () => setState(() => _endDate = null),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                ],
               ),
             ],
           ),
@@ -245,7 +279,22 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
       firstDate: DateTime(today.year - 5, 1),
       lastDate: DateTime(today.year + 5, 12, 31),
     );
-    if (selected != null && mounted) setState(() => _startDate = DateUtils.dateOnly(selected));
+    if (selected != null && mounted) {
+      setState(() {
+        _startDate = DateUtils.dateOnly(selected);
+        if (_endDate != null && _endDate!.isBefore(_startDate)) _endDate = null;
+      });
+    }
+  }
+
+  Future<void> _chooseEndDate() async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _endDate ?? _startDate,
+      firstDate: _startDate,
+      lastDate: DateTime(_startDate.year + 5, 12, 31),
+    );
+    if (selected != null && mounted) setState(() => _endDate = DateUtils.dateOnly(selected));
   }
 
   void _save() {
@@ -256,6 +305,7 @@ class _PlanEditorDialogState extends State<_PlanEditorDialog> {
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         startDate: _startDate,
+        endDate: _endDate,
       ),
     );
   }
