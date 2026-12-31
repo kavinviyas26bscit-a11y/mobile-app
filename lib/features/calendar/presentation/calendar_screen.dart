@@ -57,9 +57,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
               children: [
                 AppSurfaceCard(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                   child: MonthCalendarView(
                     month: _visibleMonth,
                     selectedDate: _selectedDate,

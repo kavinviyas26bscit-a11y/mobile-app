@@ -100,7 +100,8 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Search plans and activities',
+                    labelText: 'Search plans and activities',
+                    hintText: 'Type a title or description',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: query.isEmpty
                         ? null
@@ -244,6 +245,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: _statusFilter == filter,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       onSelected: (_) => setState(() => _statusFilter = filter),
     );
   }

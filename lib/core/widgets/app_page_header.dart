@@ -25,7 +25,10 @@ class AppPageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Theme.of(context).textTheme.headlineMedium),
+                Semantics(
+                  header: true,
+                  child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
               ],

@@ -79,6 +79,12 @@ abstract final class AppTheme {
           textStyle: textTheme.labelLarge,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.outlineVariant.withValues(alpha: 0.65),
         space: 1,

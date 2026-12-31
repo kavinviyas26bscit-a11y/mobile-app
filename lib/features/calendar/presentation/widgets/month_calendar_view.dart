@@ -71,10 +71,21 @@ class MonthCalendarView extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: List.generate(7, (index) {
-            final weekdayLabel = localizations.narrowWeekdays[(firstWeekday + index) % 7];
+            final weekdayIndex = (firstWeekday + index) % 7;
+            final weekdayLabel = localizations.narrowWeekdays[weekdayIndex];
+            final weekdayDate = DateTime(2024, 1, 7 + weekdayIndex);
+            final fullWeekdayDate = localizations.formatFullDate(weekdayDate);
+            final fullWeekday = fullWeekdayDate.contains(',')
+                ? fullWeekdayDate.substring(0, fullWeekdayDate.indexOf(','))
+                : weekdayLabel;
             return Expanded(
               child: Center(
-                child: Text(weekdayLabel, style: Theme.of(context).textTheme.labelMedium),
+                child: Semantics(
+                  label: fullWeekday,
+                  child: ExcludeSemantics(
+                    child: Text(weekdayLabel, style: Theme.of(context).textTheme.labelMedium),
+                  ),
+                ),
               ),
             );
           }),
@@ -99,46 +110,58 @@ class MonthCalendarView extends StatelessWidget {
             final hasMilestones = types.contains(ActivityType.milestone);
             final dateLabel = localizations.formatFullDate(date);
             final itemCount = (hasTasks ? 1 : 0) + (hasMilestones ? 1 : 0);
+            final scheduledLabels = [
+              if (hasTasks) 'task',
+              if (hasMilestones) 'milestone',
+            ].join(' and ');
+            final semanticsLabel = itemCount == 0 ? dateLabel : '$dateLabel. Scheduled $scheduledLabels.';
 
             return Semantics(
               button: true,
               selected: isSelected,
-              label: itemCount == 0 ? dateLabel : '$dateLabel, scheduled items',
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => onDateSelected(date),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: isSelected ? colors.primary : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: isToday && !isSelected ? Border.all(color: colors.primary) : null,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$dayNumber',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: isSelected ? colors.onPrimary : colors.onSurface,
-                                fontWeight: isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
-                              ),
-                        ),
-                        const SizedBox(height: 3),
-                        SizedBox(
-                          height: 5,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (hasTasks) _ActivityDot(color: isSelected ? colors.onPrimary : colors.primary),
-                              if (hasMilestones)
-                                _ActivityDot(color: isSelected ? colors.onPrimary : colors.tertiary),
-                              if (itemCount == 0) const SizedBox(width: 5),
-                            ],
+              label: semanticsLabel,
+              onTap: () => onDateSelected(date),
+              child: ExcludeSemantics(
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => onDateSelected(date),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isSelected ? colors.primary : Colors.transparent,
+                        shape: BoxShape.circle,
+                        border: isToday && !isSelected ? Border.all(color: colors.primary) : null,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$dayNumber',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: isSelected ? colors.onPrimary : colors.onSurface,
+                                  fontWeight: isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
+                                ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 3),
+                          SizedBox(
+                            height: 6,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (hasTasks)
+                                  _ActivityDot(color: isSelected ? colors.onPrimary : colors.primary),
+                                if (hasMilestones)
+                                  _ActivityDot(
+                                    color: isSelected ? colors.onPrimary : colors.tertiary,
+                                    isMilestone: true,
+                                  ),
+                                if (itemCount == 0) const SizedBox(width: 6),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -153,7 +176,7 @@ class MonthCalendarView extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             _LegendItem(color: colors.primary, label: 'Task'),
-            _LegendItem(color: colors.tertiary, label: 'Milestone'),
+            _LegendItem(color: colors.tertiary, label: 'Milestone', isMilestone: true),
           ],
         ),
       ],
@@ -164,34 +187,40 @@ class MonthCalendarView extends StatelessWidget {
 }
 
 class _ActivityDot extends StatelessWidget {
-  const _ActivityDot({required this.color});
+  const _ActivityDot({required this.color, this.isMilestone = false});
 
   final Color color;
+  final bool isMilestone;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        child: const SizedBox(width: 4, height: 4),
+        decoration: BoxDecoration(
+          color: color,
+          shape: isMilestone ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: isMilestone ? BorderRadius.circular(1) : null,
+        ),
+        child: const SizedBox(width: 6, height: 6),
       ),
     );
   }
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.color, required this.label});
+  const _LegendItem({required this.color, required this.label, this.isMilestone = false});
 
   final Color color;
   final String label;
+  final bool isMilestone;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ActivityDot(color: color),
+        _ActivityDot(color: color, isMilestone: isMilestone),
         const SizedBox(width: AppSpacing.xs),
         Text(label, style: Theme.of(context).textTheme.labelMedium),
       ],

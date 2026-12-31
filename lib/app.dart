@@ -112,7 +112,10 @@ class _DativaAppState extends State<DativaApp> {
           children: [
             const Icon(Icons.storage_outlined, size: 40),
             const SizedBox(height: 16),
-            const Text('We could not load your saved community data.'),
+            const Semantics(
+              liveRegion: true,
+              child: Text('We could not load your saved community data.'),
+            ),
             const SizedBox(height: 8),
             Text(
               'Try again. If it still does not load, check your device storage settings.',

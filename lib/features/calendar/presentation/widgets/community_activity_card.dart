@@ -62,7 +62,7 @@ class CommunityActivityCard extends StatelessWidget {
                       PopupMenuButton<_ActivityCardAction>(
                         tooltip: 'Activity actions',
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                         onSelected: (action) {
                           switch (action) {
                             case _ActivityCardAction.edit:
@@ -115,7 +115,6 @@ class CommunityActivityCard extends StatelessWidget {
                       if (onToggleCompletion != null)
                         IconButton(
                           tooltip: activity.isCompleted ? 'Mark as incomplete' : 'Mark as complete',
-                          visualDensity: VisualDensity.compact,
                           onPressed: onToggleCompletion == null ? null : () => _toggleCompletion(context),
                           icon: Icon(activity.isCompleted ? Icons.undo_outlined : Icons.check),
                         ),
